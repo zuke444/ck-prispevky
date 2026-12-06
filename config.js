@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.3.0 – 6. 12. 2026',
+  verze: '0.4.0 – 6. 12. 2026',
 
   barvy: {
     modraTmava: '#00386F',   // nadpis (web CK)
@@ -40,23 +40,30 @@ window.NASTAVENI = {
 
   texty: {
     cenaPredpona: 'Již za',   // doplní se před cenu
+    mena: 'Kč',               // doplní se za cenu, když je zadané jen číslo
     oddelovacTerminu: ' · '   // vloží se mezi délku a termín, když jsou vyplněné obě
   },
 
   // Pole formuláře. „priklad“ se ukazuje vybledle v náhledu, dokud pole nevyplníte (do výsledku se nedostane).
   // „povinne: true“ = červená hvězdička, bez vyplnění nejde nic stáhnout. „navrhy“ = tlačítka pod polem, která ho vyplní.
+  // „skupiny“ = kde se pole ukazuje: banner, video (Story s textem), carousel, zaver (závěrečný slide carouselu).
   pole: {
-    stitek:    { popisek: 'Štítek nahoře', max: 18, priklad: 'NOVINKA 2027', povinne: true, napoveda: 'Vyberte návrh, nebo napište vlastní.',
-                 navrhy: ['NOVINKA 2027', 'LÉTO 2027', 'POSLEDNÍ MÍSTA', 'CYKLOZÁJEZD', 'ZÁJEZDY PO EVROPĚ', '18 DNÍ'] },
-    uvod:      { popisek: 'Úvodní slovo (ručně psané)', max: 14, priklad: 'Objevte', napoveda: 'Nepovinné.' },
-    destinace: { popisek: 'Destinace', max: 24, priklad: 'Nový Zéland', povinne: true, napoveda: 'V obrázku se zobrazí velkými písmeny.' },
-    argument:  { popisek: 'Hlavní argument', max: 45, priklad: 'Maximálně 5 klientů na jednoho průvodce', povinne: true },
-    popis:     { popisek: 'Popis zájezdu', max: 70, priklad: 'Poznávací zájezd napříč Jižním ostrovem s lehkou turistikou', povinne: true, napoveda: 'Nejvýš na 2 řádky.' },
-    delka:     { popisek: 'Délka zájezdu', max: 12, priklad: '18 dní', napoveda: 'Nepovinné. Tečka mezi délkou a termínem se doplní sama.' },
-    termin:    { popisek: 'Termín', max: 24, priklad: '21. 2.–10. 3. 2027', povinne: true },
-    cena:      { popisek: 'Cena', max: 14, priklad: '144 900 Kč', povinne: true, napoveda: 'Před cenu se doplní „Již za“.' },
-    vCene:     { popisek: 'Co je v ceně (krátce)', max: 24, priklad: 'včetně letenky', napoveda: 'Nepovinné.' },
-    vyzva:     { popisek: 'Výzva na konci videa', max: 32, priklad: 'Rezervujte na poznani.cz', povinne: true, jenVideo: true }
+    stitek:    { popisek: 'Štítek', max: 18, priklad: 'NOVINKA 2027', povinne: true, skupiny: ['banner', 'video', 'carousel'],
+                 napoveda: 'Vyberte návrh, nebo napište vlastní.',
+                 navrhy: ['NOVINKA 2027', 'LÉTO 2027', 'POSLEDNÍ MÍSTA', 'CYKLOZÁJEZD', 'ZÁJEZDY PO EVROPĚ'] },
+    uvod:      { popisek: 'Úvodní slovo (ručně psané)', max: 14, priklad: 'Objevte', napoveda: 'Nepovinné.', skupiny: ['banner', 'video'] },
+    destinace: { popisek: 'Destinace', max: 24, priklad: 'Nový Zéland', povinne: true, napoveda: 'V obrázku se zobrazí velkými písmeny.', skupiny: ['banner', 'video', 'carousel'] },
+    podnadpis: { popisek: 'Podnadpis', max: 30, priklad: 'Jižní ostrov za 18 dní', napoveda: 'Nepovinné. Žlutě pod destinací na prvním slidu.', skupiny: ['carousel'] },
+    argument:  { popisek: 'Hlavní argument', max: 45, priklad: 'Maximálně 5 klientů na jednoho průvodce', povinne: true, skupiny: ['banner', 'video'],
+                 napoveda: 'Nejlepší je to, čím se právě tento zájezd liší. Návrhy použijte, jen když pro zájezd opravdu platí (ověřte na webu u zájezdu).',
+                 navrhy: ['V malé skupině se zkušeným průvodcem', 'Letenka v ceně zájezdu', 'Garance odjezdu', 'Ubytování v hotelech se snídaní', 'Cestujeme s vámi už od roku 1993'] },
+    popis:     { popisek: 'Popis zájezdu', max: 70, priklad: 'Poznávací zájezd napříč Jižním ostrovem s lehkou turistikou', povinne: true, napoveda: 'Nejvýš na 2 řádky.', skupiny: ['banner', 'video', 'carousel'] },
+    delka:     { popisek: 'Délka zájezdu', max: 12, priklad: '18 dní', napoveda: 'Nepovinné. Tečka mezi délkou a termínem se doplní sama.', skupiny: ['banner', 'video', 'carousel'] },
+    termin:    { popisek: 'Termín', max: 24, priklad: '21. 2.–10. 3. 2027', povinne: true, skupiny: ['banner', 'video', 'carousel'] },
+    typ:       { popisek: 'Typ zájezdu', max: 20, priklad: 'Poznávací zájezd', napoveda: 'Nepovinné. Bílý štítek dole na prvním slidu vedle štítku.', skupiny: ['carousel'] },
+    cena:      { popisek: 'Cena', max: 14, priklad: '144 900', povinne: true, napoveda: 'Stačí číslo, „Kč“ se doplní samo. Před cenu se doplní „Již za“.', skupiny: ['banner', 'video', 'zaver'] },
+    vCene:     { popisek: 'Co je v ceně (krátce)', max: 24, priklad: 'včetně letenky', napoveda: 'Nepovinné.', skupiny: ['banner', 'video', 'zaver'] },
+    vyzva:     { popisek: 'Výzva na konci', max: 32, priklad: 'Program na poznani.cz', povinne: true, skupiny: ['video', 'zaver'] }
   },
 
   // Jak moc jsou v náhledu vidět ukázkové texty nevyplněných polí (1 = naplno, 0 = vůbec)
@@ -133,6 +140,48 @@ window.NASTAVENI = {
       argument: { y: 1126, pismo: 34 },
       vyzva: { y: 1262, pismo: 52 }
     }
+  },
+
+  // Carousel: každá fotka = jeden slide (max. 10). 1. slide úvodní, další s místem, poslední volitelně závěrečný.
+  carousel: {
+    maxSlidu: 10,
+    formaty: {
+      c1x1: { nazev: '1:1', popis: 'Čtverec', sirka: 1080, vyska: 1080 },
+      c4x5: { nazev: '4:5', popis: 'Na výšku', sirka: 1080, vyska: 1350 }
+    },
+    rozvrzeni: {
+      okraj: 65,                                        // levý okraj textů
+      logo: { x: 805, y: 40, w: 215, h: 110 },
+      misto: { y: 88, vyska: 56, pismo: 23, prostrkani: 0.12 },   // žlutý štítek „DESTINACE · MÍSTO“
+      nadpis: { pismo: 90, min: 54, radek: 88, maxSirka: 900, radku: 2 },
+      popis: { pismo: 36, min: 28, radek: 52, maxSirka: 780, radku: 3, mezera: 34 },
+      stitek: { pismo: 26, vyska: 60, mezera: 24 },     // bílý štítek pod popisem
+      stin: { barva: 'modraTmava', x: 5, y: 5 },        // tvrdý stín nadpisu (posun na 100 px písma)
+      stinPopis: { barva: 'modraTmava', x: 7, y: 7 },   // tvrdý stín bílého popisu a ceny
+      nahoreY: 158,                                     // horní okraj nadpisu, když je text nahoře
+      doleOkraj: 70,                                    // spodní okraj, když je text dole
+      uvod: {
+        termin: { y: 72, vyska: 70, pismo: 36 },
+        nadpis: { y: 170, pismo: 112, min: 56, maxSirka: 950 },
+        podnadpis: { pismo: 62, min: 36, maxSirka: 950, mezera: 16 },
+        stitky: { pismo: 25, vyska: 62, dole: 62, mezera: 22 }
+      },
+      zaver: { cena: { pismo: 36 }, vyzva: { pismo: 28, vyska: 64 }, mezera: 26 }
+    },
+    // texty jednotlivých slidů (vyplňují se u každé fotky zvlášť)
+    pole: {
+      misto:  { popisek: 'Místo', max: 26, priklad: 'Kaikoura', napoveda: 'Ve žlutém štítku za destinací.' },
+      nadpis: { popisek: 'Nadpis', max: 28, priklad: 'Velryby a lachtani' },
+      popis:  { popisek: 'Popis', max: 90, priklad: 'Lachtani jsou přímo na pobřeží. Vyplujte za velrybami.', napoveda: 'Nejvýš na 3 řádky.' },
+      stitek: { popisek: 'Štítek pod popisem', max: 24, priklad: 'Náročnost 2', napoveda: 'Nepovinné.' }
+    }
+  },
+
+  // Video z fotek: jen fotky a malé logo, bez textu
+  videoFoto: {
+    minFotek: 3,
+    maxFotek: 10,
+    logo: { x: 800, y: 270, w: 220, h: 112 }  // vpravo nahoře, pod lištou Instagramu
   },
 
   vystup: { format: 'image/jpeg', kvalita: 0.92, prefixSouboru: 'ck-poznani' }

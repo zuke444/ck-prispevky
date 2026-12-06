@@ -75,6 +75,18 @@
   .navrhy button { font:inherit; font-size:.8rem; font-weight:600; padding:4px 10px; border:1px solid #E5C62A; background:#FFF6C7; color:var(--tmava); border-radius:999px; cursor:pointer; }
   .navrhy button[aria-pressed="true"] { background:var(--zluta); border-color:var(--zluta); }
   .legenda { color:var(--sedy); font-size:.85rem; margin:-4px 0 12px; }
+  .skupina-f { margin-bottom:10px; }
+  .skupina-f:last-of-type { margin-bottom:0; }
+  .skupina-f h3 { font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--sedy); margin:0 0 6px; font-weight:600; }
+  .segment.tri { grid-template-columns:repeat(3, 1fr); }
+  .zaskrt { display:flex; gap:8px; align-items:flex-start; margin:0 0 8px; font-size:.95rem; cursor:pointer; }
+  .zaskrt input { margin-top:4px; }
+  .slide-hlavicka { font-weight:700; color:var(--tmava); margin:14px 0 2px; }
+  .slide-typ { color:var(--sedy); font-size:.85rem; margin:0 0 10px; }
+  .segment.dva { grid-template-columns:repeat(2, 1fr); margin-bottom:14px; }
+  .s-menou { position:relative; display:block; }
+  .s-menou .mena { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--sedy); pointer-events:none; }
+  .s-menou input { padding-right:44px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -82,7 +94,7 @@
 <header class="hlavicka">
   <div class="hlavicka-in">
     <h1>Tvorba příspěvků</h1>
-    <p>CK Poznání · banner a video na Story</p>
+    <p>CK Poznání · bannery, carousel a videa</p>
   </div>
 </header>
 
@@ -97,7 +109,7 @@
   <section class="ovladani">
     <div class="karta">
       <h2>1. Formát</h2>
-      <div class="segment ctyri" id="formaty" role="group" aria-label="Formát"></div>
+      <div id="formaty" role="group" aria-label="Formát"></div>
       <p class="napoveda" id="popisFormatu"></p>
     </div>
 
@@ -111,7 +123,15 @@
       <p class="napoveda">Výřez se nastavuje pro každou fotku a formát zvlášť. Používejte vlastní fotky ze zájezdu a jen místa a situace, které zájezd opravdu nabízí.</p>
     </div>
 
-    <div class="karta">
+    <div class="karta" id="kartaCarousel" hidden>
+      <h2>Slidy carouselu</h2>
+      <label class="zaskrt"><input type="checkbox" id="carZaver" checked> <span>Poslední slide je závěrečný (cena a výzva)</span></label>
+      <label class="zaskrt"><input type="checkbox" id="carPruvodce"> <span>Bez prvků CK – bez loga, termínu, ceny a štítků (třeba pro sdílení na vlastním profilu)</span></label>
+      <p class="napoveda" id="carInfo"></p>
+      <div id="slideEditor"></div>
+    </div>
+
+    <div class="karta" id="kartaTexty">
       <h2>3. Texty</h2>
       <p class="legenda"><span class="povinne">*</span> povinné pole</p>
       <div id="pole"></div>
@@ -147,7 +167,7 @@
     <div class="karta">
       <h2>Popisek k příspěvku</h2>
       <p class="napoveda">Zkopírujte zadání a vložte ho do chatu s AI (např. ChatGPT nebo Gemini). AI napíše popisek pro Facebook a Instagram. Fotky s lidmi do AI nevkládejte.</p>
-      <label class="pole">Odkaz na zájezd (nepovinné)<input type="url" id="odkaz" maxlength="300" placeholder="https://www.poznani.cz/…"></label>
+      <label class="pole"><span class="pole-hlavicka"><span>Odkaz na zájezd<span class="povinne" aria-hidden="true">*</span></span></span><input type="url" id="odkaz" maxlength="300" placeholder="https://www.poznani.cz/…" required aria-required="true"><span class="napoveda">AI z odkazu vezme program zájezdu.</span></label>
       <button type="button" class="tlacitko sekundarni" id="kopirovatPrompt">Zkopírovat zadání pro AI</button>
       <p class="zprava" id="zpravaPrompt" aria-live="polite"></p>
       <details><summary>Zobrazit zadání</summary><textarea id="prompt" readonly rows="14"></textarea></details>
@@ -167,6 +187,7 @@
   const ctx = platno.getContext('2d');
   const V = N.video;
   const OBR = ['1x1', '4x5', '9x16'].filter(k => N.formaty[k]);
+  const C = N.carousel, CAR = Object.keys(C.formaty), VF = N.videoFoto;
 
   const stav = {
     format: OBR[0],
@@ -175,7 +196,8 @@
     vybrana: 0,
     logo: null, logoStav: 'nacita',
     meritko: null,
-    verze: 0, cache: null, prehrava: 0
+    verze: 0, cache: null, prehrava: 0,
+    car: { zaver: true, pruvodce: false }
   };
 
   // ---------- pomocné ----------
@@ -184,9 +206,37 @@
   const ease = p => 1 - Math.pow(1 - clamp(p, 0, 1), 3);
   const font = (vaha, velikost, rodina) => `${vaha} ${velikost}px "${rodina}", sans-serif`;
   const esc = t => String(t).replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[z]));
-  const jeVideo = () => stav.format === 'video';
-  const klicRozvrzeni = fk => (fk === 'video' ? '9x16' : fk);
-  const rozmer = fk => N.formaty[klicRozvrzeni(fk)];
+  // skupiny formátů: banner (1x1, 4x5, 9x16), carousel (c1x1, c4x5), video (Story s textem), videoFoto (video z fotek)
+  const skupina = fk => (OBR.includes(fk) ? 'banner' : CAR.includes(fk) ? 'carousel' : fk);
+  const jeVideo = () => stav.format === 'video' || stav.format === 'videoFoto';
+  const jeStory = () => stav.format === 'video';
+  const jeCarousel = () => skupina(stav.format) === 'carousel';
+  const klicRozvrzeni = fk => (fk === 'video' || fk === 'videoFoto' ? '9x16' : fk);
+  const rozmer = fk => (CAR.includes(fk) ? C.formaty[fk] : N.formaty[klicRozvrzeni(fk)]);
+  const pocetSlidu = () => Math.min(stav.fotky.length, C.maxSlidu);
+  function druhSlidu(i) {
+    if (stav.car.pruvodce) return 'misto';
+    if (i === 0) return 'uvod';
+    if (stav.car.zaver && i === pocetSlidu() - 1) return 'zaver';
+    return 'misto';
+  }
+  const maZaver = () => !stav.car.pruvodce && stav.car.zaver && pocetSlidu() > 1;
+  // Ukazuje se pole v aktuálním formátu?
+  function polePouzito(k, fk) {
+    const g = skupina(fk || stav.format), sk = N.pole[k].skupiny || ['banner', 'video', 'carousel'];
+    if (g === 'videoFoto') return false;
+    if (g === 'carousel') {
+      if (stav.car.pruvodce) return k === 'destinace';
+      return sk.includes('carousel') || (sk.includes('zaver') && stav.car.zaver);
+    }
+    return sk.includes(g);
+  }
+  // Cena: když je zadané jen číslo, rozdělí se po tisících a doplní se měna
+  function cenaS(t) {
+    const v = String(t).trim();
+    if (!/^\d[\d\s\u00A0.]*$/.test(v)) return v;
+    return v.replace(/[\s\u00A0.]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ' + N.texty.mena;
+  }
   function zaoblenyObdelnik(c, x, y, w, h, r) {
     c.beginPath();
     if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
@@ -238,9 +288,10 @@
   // ukazka: false = vyplněno; 'povinne' / 'nepovinne' = ukázkový text nevyplněného pole (jinak vybledlý)
   const druhUkazky = k => (N.pole[k].povinne ? 'povinne' : 'nepovinne');
   function hodnota(k, nahled) {
+    const f = k === 'cena' ? cenaS : x => x;
     const v = (stav.texty[k] || '').trim();
-    if (v) return { t: v, ukazka: false };
-    return nahled ? { t: N.pole[k].priklad, ukazka: druhUkazky(k) } : null;
+    if (v) return { t: f(v), ukazka: false };
+    return nahled ? { t: f(N.pole[k].priklad), ukazka: druhUkazky(k) } : null;
   }
   // Prvek složený z víc polí: když je vyplněné aspoň jedno, ukazují se jen vyplněná (žádné ukázky navíc)
   function slozene(klice, oddelovac, nahled) {
@@ -270,7 +321,7 @@
     c.drawImage(foto.cv, v.fx * iw - vw / 2, v.fy * ih - vh / 2, vw, vh, r.x, r.y, r.w, r.h);
     return { s, iw, ih };
   }
-  const vychoziVyrez = () => Object.fromEntries(OBR.map(k => [k, { fx: 0.5, fy: 0.5, zoom: 1 }]));
+  const vychoziVyrez = () => Object.fromEntries([...OBR, ...CAR].map(k => [k, { fx: 0.5, fy: 0.5, zoom: 1 }]));
   function pozadiBezFotky(c, W, H, nahled) {
     const g = c.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#8FB7DE'); g.addColorStop(1, '#3D6E99');
@@ -418,6 +469,144 @@
     }
   }
 
+  // ---------- carousel ----------
+  // Text zarovnaný vlevo; yTop = horní hrana velkých písmen. Vrací výšku velkých písmen.
+  function textVlevo(c, t, x, yTop, f, b, stin, s) {
+    c.font = f; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const cap = c.measureText('H').actualBoundingBoxAscent;
+    if (stin) { c.fillStyle = barva(stin.barva); c.fillText(t, x + stin.x * s / 100, yTop + cap + stin.y * s / 100); }
+    c.fillStyle = b; c.fillText(t, x, yTop + cap);
+    return cap;
+  }
+  function sirkaProstrkana(c, t, f, sp) { c.font = f; let w = 0; for (const z of t) w += c.measureText(z).width + sp; return Math.max(0, w - sp); }
+  // Štítek (pilulka) vlevo; y = svislý střed. Vrací šířku.
+  function pilulka(c, t, x, y, h, s, vaha, rodina, pozadi, text, prostrkani, stin) {
+    const f = font(vaha, s, rodina), sp = s * (prostrkani || 0), padX = h * 0.5;
+    const w = sirkaProstrkana(c, t, f, sp) + 2 * padX;
+    c.save();
+    if (stin) { c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 14; c.shadowOffsetY = 3; }
+    c.fillStyle = barva(pozadi); zaoblenyObdelnik(c, x, y - h / 2, w, h, h / 2); c.fill(); c.restore();
+    c.font = f; c.fillStyle = barva(text); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const cap = c.measureText('H').actualBoundingBoxAscent;
+    let xx = x + padX;
+    for (const z of t) { c.fillText(z, xx, y + cap / 2); xx += c.measureText(z).width + sp; }
+    return w;
+  }
+  function hodnotaSlidu(foto, k, nahled, ukazka) {
+    const v = ((foto && foto.slide[k]) || '').trim();
+    if (v) return { t: v, ukazka: false };
+    return nahled ? { t: C.pole[k].priklad, ukazka } : null;
+  }
+  function kresliSlide(c, fk, i, nahled) {
+    const F = rozmer(fk), W = F.sirka, H = F.vyska, L = C.rozvrzeni, P = N.pisma, ok = L.okraj;
+    const foto = stav.fotky[i], druh = druhSlidu(i), pruvodce = stav.car.pruvodce, varovani = [];
+    c.clearRect(0, 0, W, H);
+    if (foto) {
+      const m = kresliFoto(c, foto, { x: 0, y: 0, w: W, h: H }, foto.vyrez[fk], 1);
+      if (nahled) stav.meritko = m;
+    } else pozadiBezFotky(c, W, H, nahled);
+    const dole = druh !== 'uvod' && !!(foto && foto.slide.dole);
+    // jemný bílý opar nahoře (logo, štítek, text nahoře), při textu dole jemné ztmavení dole
+    let g = c.createLinearGradient(0, 0, 0, H * 0.5);
+    const a = dole ? 0.4 : 0.6;
+    g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H * 0.5);
+    if (dole || druh === 'zaver') {
+      g = c.createLinearGradient(0, H * 0.5, 0, H);
+      g.addColorStop(0, 'rgba(0,20,50,0)'); g.addColorStop(1, 'rgba(0,20,50,.35)');
+      c.fillStyle = g; c.fillRect(0, H * 0.5, W, H * 0.5);
+    }
+    if (!pruvodce) kresliLogo(c, L.logo, 'vpravo');
+    const stin = L.stin, zluta = barva('zluta'), bila = barva('bila');
+    const vrstva = (u, fn) => { c.save(); c.globalAlpha *= pruhlednostUkazky(u); fn(); c.restore(); };
+
+    if (druh === 'uvod') {
+      const U = L.uvod;
+      const te = terminText(nahled);
+      if (te) vrstva(te.ukazka, () => pilulka(c, velka(te.t), ok - 8, U.termin.y, U.termin.vyska, U.termin.pismo, 800, P.nadpis, 'zlutaStitek', 'modraTmava', 0, false));
+      let y = U.nadpis.y;
+      const de = hodnota('destinace', nahled);
+      if (de) {
+        const m = naRadek(c, velka(de.t), 800, P.nadpis, U.nadpis.pismo, U.nadpis.min, U.nadpis.maxSirka);
+        if (m.preteka && !de.ukazka) varovani.push('Destinace se nevejde, zkraťte ji.');
+        vrstva(de.ukazka, () => { y += textVlevo(c, m.t, ok, y, font(800, m.s, P.nadpis), zluta, stin, m.s); });
+      }
+      const pn = hodnota('podnadpis', nahled);
+      if (pn) {
+        const m = naRadek(c, velka(pn.t), 800, P.nadpis, U.podnadpis.pismo, U.podnadpis.min, U.podnadpis.maxSirka);
+        if (m.preteka && !pn.ukazka) varovani.push('Podnadpis se nevejde, zkraťte ho.');
+        y += U.podnadpis.mezera + m.s * 0.35;
+        c.font = font(800, m.s, P.nadpis); const cap = c.measureText('H').actualBoundingBoxAscent;
+        vrstva(pn.ukazka, () => textVlevo(c, m.t, ok, y, font(800, m.s, P.nadpis), zluta, stin, m.s));
+        y += cap;
+      }
+      const po = hodnota('popis', nahled);
+      if (po) {
+        const m = naRadky(c, po.t, 700, P.nadpis, L.popis.pismo, L.popis.min, L.popis.maxSirka, L.popis.radku);
+        if (m.preteka && !po.ukazka) varovani.push('Popis zájezdu se na první slide nevejde, zkraťte ho.');
+        y += L.popis.mezera + m.s * 0.6;
+        const rad = L.popis.radek * m.s / L.popis.pismo;
+        vrstva(po.ukazka, () => m.radky.forEach((r, j) => textVlevo(c, r, ok, y + j * rad, font(700, m.s, P.nadpis), bila, L.stinPopis, m.s)));
+      }
+      // bílé štítky dole: typ zájezdu a štítek
+      let x = ok;
+      for (const k of ['typ', 'stitek']) {
+        const h = hodnota(k, nahled); if (!h) continue;
+        const S = U.stitky;
+        vrstva(h.ukazka, () => { x += pilulka(c, velka(h.t), x, H - S.dole - S.vyska / 2, S.vyska, S.pismo, 800, P.nadpis, 'bila', 'modraTmava', 0.04, true) + S.mezera; });
+      }
+      return varovani;
+    }
+
+    // slide s místem (a závěrečný)
+    const de = hodnota('destinace', nahled), mi = hodnotaSlidu(foto, 'misto', nahled, 'nepovinne');
+    // žlutý štítek „DESTINACE · MÍSTO“: když je něco vyplněné, ukazuje se jen vyplněné
+    const realne = [de, mi].filter(h => h && !h.ukazka).map(h => h.t);
+    const casti = realne.length ? realne : [de, mi].filter(Boolean).map(h => h.t);
+    if (casti.length) {
+      const t = velka(casti.join(' · '));
+      vrstva(realne.length ? false : 'nepovinne', () => pilulka(c, t, ok - 8, L.misto.y, L.misto.vyska, L.misto.pismo, 800, P.nadpis, 'zlutaStitek', 'modraTmava', L.misto.prostrkani, false));
+    }
+    const na = hodnotaSlidu(foto, 'nadpis', nahled, 'povinne');
+    const po = hodnotaSlidu(foto, 'popis', nahled, 'nepovinne');
+    const st = hodnotaSlidu(foto, 'stitek', nahled, 'nepovinne');
+    const mN = na && naRadky(c, velka(na.t), 800, P.nadpis, L.nadpis.pismo, L.nadpis.min, L.nadpis.maxSirka, L.nadpis.radku);
+    const mP = po && naRadky(c, po.t, 700, P.nadpis, L.popis.pismo, L.popis.min, L.popis.maxSirka, L.popis.radku);
+    if (mN && mN.preteka && !na.ukazka) varovani.push(`Slide ${i + 1}: nadpis se nevejde na 2 řádky, zkraťte ho.`);
+    if (mP && mP.preteka && !po.ukazka) varovani.push(`Slide ${i + 1}: popis se nevejde na 3 řádky, zkraťte ho.`);
+    const capN = mN ? (c.font = font(800, mN.s, P.nadpis), c.measureText('H').actualBoundingBoxAscent) : 0;
+    const capP = mP ? (c.font = font(700, mP.s, P.nadpis), c.measureText('H').actualBoundingBoxAscent) : 0;
+    const radN = mN ? L.nadpis.radek * mN.s / L.nadpis.pismo : 0, radP = mP ? L.popis.radek * mP.s / L.popis.pismo : 0;
+    const vN = mN ? capN + (mN.radky.length - 1) * radN : 0;
+    const vP = mP ? capP + (mP.radky.length - 1) * radP + mP.s * 0.3 : 0;
+    const mezP = mN && mP ? L.popis.mezera + capN * 0.15 : 0;
+    const vS = st ? L.stitek.mezera + L.stitek.vyska : 0;
+    // závěr: cena a výzva vždy dole
+    const Z = L.zaver;
+    let zaverV = 0, ce = null, vy = null;
+    if (druh === 'zaver') {
+      const cv = cenaText(nahled); vy = hodnota('vyzva', nahled);
+      if (cv) ce = { t: [N.texty.cenaPredpona, cv.cena.t, cv.vCene ? cv.vCene.t : ''].join(' ').trim(), ukazka: cv.cena.ukazka };
+      c.font = font(700, Z.cena.pismo, P.nadpis);
+      zaverV = (vy ? Z.vyzva.vyska : 0) + (ce ? c.measureText('H').actualBoundingBoxAscent + Z.mezera + (vy ? Z.mezera : 0) : 0) + 30;
+    }
+    const blok = vN + mezP + vP + vS;
+    let y = dole ? H - L.doleOkraj - zaverV - blok : L.nahoreY;
+    if (mN) { const y0 = y; vrstva(na.ukazka, () => mN.radky.forEach((r, j) => textVlevo(c, r, ok, y0 + j * radN, font(800, mN.s, P.nadpis), zluta, stin, mN.s))); y += vN + mezP; }
+    if (mP) { const y0 = y; vrstva(po.ukazka, () => mP.radky.forEach((r, j) => textVlevo(c, r, ok, y0 + j * radP, font(700, mP.s, P.nadpis), bila, L.stinPopis, mP.s))); y += vP; }
+    if (st) { const y0 = y + L.stitek.mezera + L.stitek.vyska / 2; vrstva(st.ukazka, () => pilulka(c, st.t, ok, y0, L.stitek.vyska, L.stitek.pismo, 700, P.nadpis, 'bila', 'modraTmava', 0, true)); }
+    if (druh === 'zaver') {
+      let yb = H - L.doleOkraj;
+      if (vy) { const yv = yb - Z.vyzva.vyska / 2; vrstva(vy.ukazka, () => pilulka(c, vy.t, ok - 8, yv, Z.vyzva.vyska, Z.vyzva.pismo, 700, P.nadpis, 'bila', 'modraTmava', 0, true)); yb -= Z.vyzva.vyska + Z.mezera; }
+      if (ce) {
+        const m = naRadek(c, ce.t, 700, P.nadpis, Z.cena.pismo, 24, W - 2 * ok);
+        c.font = font(700, m.s, P.nadpis); const cap = c.measureText('H').actualBoundingBoxAscent;
+        vrstva(ce.ukazka, () => textVlevo(c, m.t, ok, yb - cap, font(700, m.s, P.nadpis), bila, L.stinPopis, m.s));
+      }
+    }
+    return varovani;
+  }
+
   // ---------- závěrečná karta videa ----------
   function rozlozZaver(c, nahled) {
     const Z = V.zaverRozvrzeni, P = N.pisma, W = 1080, L = { prvky: {}, varovani: [] };
@@ -489,8 +678,22 @@
     const i = poradi.indexOf(k); const p = ease((t - start - i * 0.12) / 0.5);
     return { a: p, dy: (1 - p) * 28 };
   };
-  const fotkyVidea = () => stav.fotky.slice(0, V.maxFotek);
-  const delkaVidea = () => Math.max(1, fotkyVidea().length) * V.fotka + V.zaver;
+  const maxFotekVidea = () => (stav.format === 'videoFoto' ? VF.maxFotek : V.maxFotek);
+  const minFotekVidea = () => (stav.format === 'videoFoto' ? VF.minFotek : V.minFotek);
+  const fotkyVidea = () => stav.fotky.slice(0, maxFotekVidea());
+  const delkaVidea = () => Math.max(1, fotkyVidea().length) * V.fotka + (stav.format === 'videoFoto' ? 0 : V.zaver);
+  // Video z fotek: jen fotky s prolínáním a malé logo
+  function snimekFoto(c, t, nahled) {
+    const f = fotkyVidea(), n = Math.max(1, f.length);
+    c.clearRect(0, 0, 1080, 1920);
+    const i = Math.min(n - 1, Math.floor(t / V.fotka));
+    if (f.length) kresliFotkuVidea(c, f[i], i, t); else pozadiBezFotky(c, 1080, 1920, nahled);
+    const konec = (i + 1) * V.fotka;
+    if (i < f.length - 1 && t > konec - V.prolinani) {
+      c.save(); c.globalAlpha = ease((t - (konec - V.prolinani)) / V.prolinani); kresliFotkuVidea(c, f[i + 1], i + 1, t); c.restore();
+    }
+    c.save(); c.globalAlpha = ease((t - 0.2) / 0.5); kresliLogo(c, VF.logo, 'vpravo'); c.restore();
+  }
   function kresliFotkuVidea(c, foto, i, t) {
     const p = clamp((t - i * V.fotka + V.prolinani) / (V.fotka + V.prolinani), 0, 1);
     kresliFoto(c, foto, { x: 0, y: 0, w: 1080, h: 1920 }, foto.vyrez['9x16'], 1 + V.priblizeni * p);
@@ -516,7 +719,8 @@
   }
 
   // ---------- statický náhled a obrázky ----------
-  function vykresliObrazek(c, fk, nahled) {
+  function vykresliObrazek(c, fk, nahled, slide) {
+    if (CAR.includes(fk)) return kresliSlide(c, fk, slide == null ? stav.vybrana : slide, nahled);
     const F = rozmer(fk), W = F.sirka, H = F.vyska;
     c.clearRect(0, 0, W, H);
     const foto = stav.fotky[stav.vybrana];
@@ -524,6 +728,7 @@
       const m = kresliFoto(c, foto, { x: 0, y: 0, w: W, h: H }, foto.vyrez[klicRozvrzeni(fk)], 1);
       if (nahled) stav.meritko = m;
     } else pozadiBezFotky(c, W, H, nahled);
+    if (fk === 'videoFoto') { kresliLogo(c, VF.logo, 'vpravo'); return []; }
     const L = rozlozBanner(c, fk, nahled);
     kresliBanner(c, L, zadnaAnimace);
     return L.varovani;
@@ -553,39 +758,100 @@
     const F = rozmer(stav.format);
     if (platno.width !== F.sirka || platno.height !== F.vyska) { platno.width = F.sirka; platno.height = F.vyska; }
     const varovani = vykresliObrazek(ctx, stav.format, true);
-    if (jeVideo()) varovani.push(...rozlozZaver(ctx, true).varovani);
+    if (jeStory()) varovani.push(...rozlozZaver(ctx, true).varovani);
     if ($('zona').checked) kresliZonu(ctx, F);
     if (stav.logoStav === 'chybi') varovani.push('Logo zatím chybí, v obrázku je jen označené místo. Správce ho doplní v config.js (soubor logo.png).');
-    if (jeVideo() && stav.fotky.length > V.maxFotek) varovani.push(`Do videa se použije jen prvních ${V.maxFotek} fotek.`);
-    if (jeVideo() && stav.fotky.length < V.minFotek) varovani.push(`Video potřebuje ${V.minFotek} fotky (teď ${stav.fotky.length}).`);
+    if (jeVideo() && stav.fotky.length > maxFotekVidea()) varovani.push(`Do videa se použije jen prvních ${maxFotekVidea()} fotek.`);
+    if (jeVideo() && stav.fotky.length < minFotekVidea()) varovani.push(`Video potřebuje aspoň ${minFotekVidea()} fotky (teď ${stav.fotky.length}).`);
+    if (jeCarousel() && stav.fotky.length > C.maxSlidu) varovani.push(`Do carouselu se použije jen prvních ${C.maxSlidu} fotek.`);
+    if (jeCarousel() && stav.vybrana >= C.maxSlidu) varovani.push('Tato fotka se do carouselu nevejde.');
     const ul = $('upozorneni'); ul.innerHTML = '';
     for (const t of [...new Set(varovani)]) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
   }
 
   // ---------- ovládání ----------
-  const formaty = [...OBR.map(k => [k, N.formaty[k].nazev, N.formaty[k].popis.split(' – ')[0]]), ['video', 'Video', 'Story 9:16']];
-  const obalF = $('formaty');
-  for (const [k, nazev, maly] of formaty) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.klic = k; b.setAttribute('aria-pressed', String(k === stav.format));
-    b.innerHTML = esc(nazev) + `<small>${esc(maly)}</small>`;
-    b.addEventListener('click', () => { for (const x of obalF.children) x.setAttribute('aria-pressed', String(x === b)); nastavFormat(k); });
-    obalF.appendChild(b);
+  const SKUPINY = [
+    ['Bannery', OBR.map(k => [k, N.formaty[k].nazev, N.formaty[k].popis.split(' – ')[0]])],
+    ['Carousel', CAR.map(k => [k, C.formaty[k].nazev, C.formaty[k].popis])],
+    ['Videa', [['video', 'Story', 's textem'], ['videoFoto', 'Z fotek', 'bez textu']]]
+  ];
+  const obalF = $('formaty'), tlacitkaF = [];
+  for (const [nazevSk, polozky] of SKUPINY) {
+    const sk = document.createElement('div'); sk.className = 'skupina-f';
+    sk.innerHTML = `<h3>${esc(nazevSk)}</h3>`;
+    const seg = document.createElement('div'); seg.className = 'segment tri';
+    for (const [k, nazev, maly] of polozky) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.klic = k; b.setAttribute('aria-pressed', String(k === stav.format));
+      b.innerHTML = esc(nazev) + `<small>${esc(maly)}</small>`;
+      b.addEventListener('click', () => { for (const x of tlacitkaF) x.setAttribute('aria-pressed', String(x === b)); nastavFormat(k); });
+      tlacitkaF.push(b); seg.appendChild(b);
+    }
+    sk.appendChild(seg); obalF.appendChild(sk);
   }
   function nastavFormat(k) {
     zastavPrehravani();
     stav.format = k;
     const F = rozmer(k);
-    $('popisFormatu').textContent = jeVideo()
-      ? `Video ${F.sirka} × ${F.vyska} px, ${Math.round(delkaVidea())} s. Fotky se střídají, na konci je závěrečná karta.`
+    $('popisFormatu').textContent = jeStory()
+      ? `Video na Story ${F.sirka} × ${F.vyska} px, 4 fotky, ${(4 * V.fotka + V.zaver).toFixed(1).replace('.', ',')} s. Fotky se střídají s texty, na konci je závěrečná karta.`
+      : k === 'videoFoto' ? `Video ${F.sirka} × ${F.vyska} px z ${VF.minFotek}–${VF.maxFotek} fotek (${V.fotka.toString().replace('.', ',')} s na fotku), jen s malým logem.`
+      : jeCarousel() ? `Carousel ${F.sirka} × ${F.vyska} px. Každá fotka je jeden slide (nejvýš ${C.maxSlidu}).`
       : `${F.popis} · ${F.sirka} × ${F.vyska} px`;
     const Z = F.bezpecnaZona || {};
     $('zonaObal').hidden = !(Z.nahore || Z.dole);
     $('kartaObrazek').hidden = jeVideo(); $('kartaVideo').hidden = !jeVideo();
-    for (const [pk, d] of Object.entries(N.pole)) if (d.jenVideo) $('obal-' + pk).hidden = !jeVideo();
+    $('kartaCarousel').hidden = !jeCarousel(); $('kartaTexty').hidden = k === 'videoFoto';
+    $('napovedaFotky').textContent = jeCarousel() ? 'Každá fotka je jeden slide carouselu, v tomto pořadí.'
+      : jeStory() ? 'Video potřebuje 4 fotky a použije je v tomto pořadí.'
+      : k === 'videoFoto' ? `Video použije ${VF.minFotek}–${VF.maxFotek} fotek v tomto pořadí.`
+      : 'Obrázek se vytvoří z vybrané fotky.';
+    const car = jeCarousel();
+    $('stahnout').textContent = car ? 'Stáhnout tento slide' : 'Stáhnout obrázek';
+    $('stahnoutVse').textContent = car ? 'Stáhnout všechny slidy' : 'Stáhnout všechny 3 formáty';
+    $('sdiletVse').textContent = car ? 'Sdílet všechny slidy' : 'Sdílet všechny 3 formáty';
+    aktualizujPole();
     synchronizujZoom();
     naplanuj();
   }
+  // Viditelnost polí podle formátu a nastavení carouselu
+  function aktualizujPole() {
+    for (const k of Object.keys(N.pole)) $('obal-' + k).hidden = !polePouzito(k);
+    vykresliEditorSlidu();
+  }
+  // Texty vybraného slidu carouselu
+  function vykresliEditorSlidu() {
+    const ob = $('slideEditor'); if (!jeCarousel()) { ob.innerHTML = ''; return; }
+    const n = pocetSlidu(), i = stav.vybrana, f = stav.fotky[i];
+    $('carInfo').textContent = n ? `Slidů: ${n}. Kliknutím na fotku vyberete slide, který chcete upravit.` : '';
+    if (!f) { ob.innerHTML = '<p class="napoveda">Přidejte fotky – každá fotka je jeden slide.</p>'; return; }
+    ob.innerHTML = '';
+    const h = document.createElement('p'); h.className = 'slide-hlavicka'; h.textContent = `Slide ${i + 1}` + (i < n ? ` z ${n}` : ''); ob.appendChild(h);
+    const popisDruhu = { uvod: 'Úvodní slide: destinaci, podnadpis, popis, termín a štítky vyplníte v části Texty.', misto: 'Slide s místem.', zaver: 'Závěrečný slide: navíc je na něm cena a výzva (vyplníte v části Texty).' };
+    const typ = document.createElement('p'); typ.className = 'slide-typ';
+    typ.textContent = i >= n ? `Tato fotka se do carouselu nevejde (nejvýš ${C.maxSlidu} slidů).` : popisDruhu[druhSlidu(i)];
+    ob.appendChild(typ);
+    if (i >= n || druhSlidu(i) === 'uvod') return;
+    const seg = document.createElement('div'); seg.className = 'segment dva'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Umístění textu');
+    for (const [dole, nazev] of [[false, 'Text nahoře'], [true, 'Text dole']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = nazev; b.setAttribute('aria-pressed', String(!!f.slide.dole === dole));
+      b.addEventListener('click', () => { f.slide.dole = dole; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b)); naplanuj(); });
+      seg.appendChild(b);
+    }
+    ob.appendChild(seg);
+    for (const [k, d] of Object.entries(C.pole)) {
+      const lab = document.createElement('label'); lab.className = 'pole';
+      lab.innerHTML = `<span class="pole-hlavicka"><span>${esc(d.popisek)}</span><span class="pocitadlo">${(f.slide[k] || '').length}/${d.max}</span></span>`;
+      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = d.max; inp.autocomplete = 'off';
+      inp.placeholder = 'Např. ' + d.priklad; inp.value = f.slide[k] || '';
+      inp.addEventListener('input', () => { f.slide[k] = inp.value; lab.querySelector('.pocitadlo').textContent = `${inp.value.length}/${d.max}`; naplanuj(); });
+      lab.appendChild(inp);
+      if (d.napoveda) { const p = document.createElement('span'); p.className = 'napoveda'; p.textContent = d.napoveda; lab.appendChild(p); }
+      ob.appendChild(lab);
+    }
+  }
+  $('carZaver').addEventListener('change', e => { stav.car.zaver = e.target.checked; aktualizujPole(); naplanuj(); });
+  $('carPruvodce').addEventListener('change', e => { stav.car.pruvodce = e.target.checked; $('carZaver').disabled = e.target.checked; aktualizujPole(); naplanuj(); });
   function synchronizujZoom() {
     const f = stav.fotky[stav.vybrana];
     $('zoom').value = f ? f.vyrez[klicRozvrzeni(stav.format)].zoom : 1;
@@ -608,7 +874,12 @@
       naplanuj();
     };
     inp.addEventListener('input', zmena);
-    lab.appendChild(inp);
+    if (k === 'cena') {
+      const ob = document.createElement('span'); ob.className = 's-menou';
+      const m = document.createElement('span'); m.className = 'mena'; m.textContent = N.texty.mena; m.setAttribute('aria-hidden', 'true');
+      inp.inputMode = 'numeric'; ob.append(inp, m); lab.appendChild(ob);
+      inp.addEventListener('input', () => { m.hidden = !!inp.value.trim() && !/^\d[\d\s\u00A0.]*$/.test(inp.value.trim()); });
+    } else lab.appendChild(inp);
     if (d.navrhy && d.navrhy.length) {
       const obal = document.createElement('span'); obal.className = 'navrhy';
       for (const n of d.navrhy) {
@@ -636,7 +907,7 @@
         nahled.width = Math.round(cv.width * k); nahled.height = Math.round(cv.height * k);
         nahled.getContext('2d').drawImage(cv, 0, 0, nahled.width, nahled.height);
         URL.revokeObjectURL(url);
-        res({ cv, nahled: nahled.toDataURL('image/jpeg', 0.8), vyrez: vychoziVyrez() });
+        res({ cv, nahled: nahled.toDataURL('image/jpeg', 0.8), vyrez: vychoziVyrez(), slide: { misto: '', nadpis: '', popis: '', stitek: '', dole: false } });
       };
       img.onerror = () => { URL.revokeObjectURL(url); res(null); };
       img.src = url;
@@ -669,6 +940,7 @@
       }));
       obal.appendChild(d);
     });
+    vykresliEditorSlidu();
   }
   $('zoom').addEventListener('input', e => { const f = stav.fotky[stav.vybrana]; if (!f) return; f.vyrez[klicRozvrzeni(stav.format)].zoom = +e.target.value; naplanuj(); });
   $('obnovitVyrez').addEventListener('click', () => { const f = stav.fotky[stav.vybrana]; if (!f) return; f.vyrez[klicRozvrzeni(stav.format)] = { fx: 0.5, fy: 0.5, zoom: 1 }; synchronizujZoom(); naplanuj(); });
@@ -699,14 +971,16 @@
   // ---------- export obrázků ----------
   function zprava(t, chyba, id) { const el = $(id || 'zprava'); el.textContent = t; el.classList.toggle('chyba', !!chyba); }
   function datum() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
-  async function vyrobObrazek(fk) {
-    const klic = `${fk}|${stav.verze}`;
+  async function vyrobObrazek(fk, slide) {
+    const car = CAR.includes(fk), i = slide == null ? stav.vybrana : slide;
+    const klic = `${fk}|${car ? i : ''}|${stav.verze}`;
     if (stav.cache && stav.cache.klic === klic) return stav.cache.soubor;
     const F = rozmer(fk), c = document.createElement('canvas'); c.width = F.sirka; c.height = F.vyska;
-    vykresliObrazek(c.getContext('2d'), fk, false);
+    vykresliObrazek(c.getContext('2d'), fk, false, i);
     const blob = await new Promise((res, rej) => { try { c.toBlob(b => (b ? res(b) : rej(new Error('Prázdný obrázek'))), N.vystup.format, N.vystup.kvalita); } catch (err) { rej(err); } });
     const pripona = N.vystup.format === 'image/png' ? 'png' : 'jpg';
-    const soubor = new File([blob], `${N.vystup.prefixSouboru}_banner_${fk}_${datum()}.${pripona}`, { type: N.vystup.format });
+    const nazev = car ? `carousel_${C.formaty[fk].nazev.replace(':', 'x')}_${String(i + 1).padStart(2, '0')}` : `banner_${fk}`;
+    const soubor = new File([blob], `${N.vystup.prefixSouboru}_${nazev}_${datum()}.${pripona}`, { type: N.vystup.format });
     stav.cache = { klic, soubor };
     return soubor;
   }
@@ -723,7 +997,7 @@
   const maFotku = id => { if (!stav.fotky.length) { zprava('Nejdřív přidejte fotku.', true, id); return false; } return true; };
   // Povinná pole: bez nich nejde nic stáhnout ani sdílet
   function vyplneno(id) {
-    const chybi = Object.entries(N.pole).filter(([k, d]) => d.povinne && (!d.jenVideo || jeVideo()) && !(stav.texty[k] || '').trim());
+    const chybi = Object.entries(N.pole).filter(([k, d]) => d.povinne && polePouzito(k) && !(stav.texty[k] || '').trim());
     for (const k of Object.keys(N.pole)) $('txt-' + k).classList.toggle('chybi', chybi.some(([x]) => x === k));
     if (!chybi.length) return true;
     zprava('Vyplňte povinná pole: ' + chybi.map(([, d]) => d.popisek).join(', ') + '.', true, id);
@@ -731,13 +1005,19 @@
     return false;
   }
   const lzeObrazek = id => maFotku(id) && vyplneno(id);
+  const slidyKExportu = () => [...Array(pocetSlidu()).keys()];
+  async function vsechnyObrazky() { const s = []; if (jeCarousel()) for (const i of slidyKExportu()) s.push(await vyrobObrazek(stav.format, i)); else for (const fk of OBR) s.push(await vyrobObrazek(fk)); return s; }
   $('stahnout').addEventListener('click', async () => {
     if (!lzeObrazek()) return;
     try { const f = await vyrobObrazek(stav.format); stahni(f); zprava('Staženo: ' + f.name); } catch (e) { chybaExportu(e); }
   });
   $('stahnoutVse').addEventListener('click', async () => {
     if (!lzeObrazek()) return;
-    try { for (const fk of OBR) { stahni(await vyrobObrazek(fk)); await pauza(500); } zprava('Staženy 3 obrázky. Zkontrolujte výřez v každém formátu.'); } catch (e) { chybaExportu(e); }
+    try {
+      const s = await vsechnyObrazky();
+      for (const f of s) { stahni(f); await pauza(500); }
+      zprava(jeCarousel() ? `${s.length < 5 ? 'Staženy' : 'Staženo'} ${s.length} ${s.length < 5 ? 'slidy' : 'slidů'}. Na Instagramu je nahrajte v tomto pořadí.` : 'Staženy 3 obrázky. Zkontrolujte výřez v každém formátu.');
+    } catch (e) { chybaExportu(e); }
   });
   const umiSdilet = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 't.jpg', { type: 'image/jpeg' })] })); } catch { return false; } })();
   if (umiSdilet) for (const id of ['sdilet', 'sdiletVse', 'sdiletVideo']) $(id).hidden = false;
@@ -752,7 +1032,7 @@
   $('sdilet').addEventListener('click', async () => { if (!lzeObrazek()) return; try { await sdilej([await vyrobObrazek(stav.format)]); } catch (e) { chybaExportu(e); } });
   $('sdiletVse').addEventListener('click', async () => {
     if (!lzeObrazek()) return;
-    try { const s = []; for (const fk of OBR) s.push(await vyrobObrazek(fk)); await sdilej(s); } catch (e) { chybaExportu(e); }
+    try { await sdilej(await vsechnyObrazky()); } catch (e) { chybaExportu(e); }
   });
 
   // ---------- video ----------
@@ -762,12 +1042,12 @@
   }
   $('prehrat').addEventListener('click', () => {
     if (stav.prehrava) { zastavPrehravani(); naplanuj(); return; }
-    const LB = rozlozBanner(ctx, 'video', true), LZ = rozlozZaver(ctx, true), T = delkaVidea(), start = performance.now();
+    const kresli = kresliciFunkce(ctx, true), T = delkaVidea(), start = performance.now();
     $('prehrat').textContent = 'Zastavit';
     const krok = () => {
       const t = (performance.now() - start) / 1000;
       if (t > T) { zastavPrehravani(); naplanuj(); return; }
-      vykresliSnimek(ctx, t, LB, LZ, true);
+      kresli(t);
       if ($('zona').checked) kresliZonu(ctx, rozmer('video'));
       stav.prehrava = requestAnimationFrame(krok);
     };
@@ -775,19 +1055,25 @@
   });
 
   async function vyrobVideo(prubeh) {
-    const klic = `video|${stav.verze}`;
+    const klic = `${stav.format}|${stav.verze}`;
     if (stav.cache && stav.cache.klic === klic) return stav.cache.soubor;
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
     const c = cv.getContext('2d');
-    const LB = rozlozBanner(c, 'video', false), LZ = rozlozZaver(c, false), T = delkaVidea();
+    const kresli = kresliciFunkce(c, false), T = delkaVidea();
     let vysledek = null;
-    if ('VideoEncoder' in window && window.Mp4Muxer) vysledek = await videoWebCodecs(cv, c, LB, LZ, T, prubeh);
-    if (!vysledek) vysledek = await videoMediaRecorder(cv, c, LB, LZ, T, prubeh);
-    const soubor = new File([vysledek.blob], `${N.vystup.prefixSouboru}_story_${datum()}.${vysledek.pripona}`, { type: vysledek.blob.type });
+    if ('VideoEncoder' in window && window.Mp4Muxer) vysledek = await videoWebCodecs(cv, c, kresli, T, prubeh);
+    if (!vysledek) vysledek = await videoMediaRecorder(cv, c, kresli, T, prubeh);
+    const soubor = new File([vysledek.blob], `${N.vystup.prefixSouboru}_${stav.format === 'videoFoto' ? 'video' : 'story'}_${datum()}.${vysledek.pripona}`, { type: vysledek.blob.type });
     stav.cache = { klic, soubor };
     return soubor;
   }
-  async function videoWebCodecs(cv, c, LB, LZ, T, prubeh) {
+  // Funkce, která nakreslí snímek videa v čase t (podle zvoleného druhu videa)
+  function kresliciFunkce(c, nahled) {
+    if (stav.format === 'videoFoto') return t => snimekFoto(c, t, nahled);
+    const LB = rozlozBanner(c, 'video', nahled), LZ = rozlozZaver(c, nahled);
+    return t => vykresliSnimek(c, t, LB, LZ, nahled);
+  }
+  async function videoWebCodecs(cv, c, kresli, T, prubeh) {
     const fps = V.fps, W = 1080, H = 1920;
     let konfig = null;
     for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.640032', 'avc1.42e032']) {
@@ -802,7 +1088,7 @@
     const snimku = Math.round(T * fps);
     for (let i = 0; i < snimku; i++) {
       if (chyba) throw chyba;
-      vykresliSnimek(c, i / fps, LB, LZ, false);
+      kresli(i / fps);
       const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       enc.encode(vf, { keyFrame: i % (fps * 2) === 0 });
       vf.close();
@@ -815,19 +1101,19 @@
     prubeh(1);
     return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), pripona: 'mp4' };
   }
-  async function videoMediaRecorder(cv, c, LB, LZ, T, prubeh) {
+  async function videoMediaRecorder(cv, c, kresli, T, prubeh) {
     const typy = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
     const typ = window.MediaRecorder && typy.find(t => MediaRecorder.isTypeSupported(t));
     if (!typ || !cv.captureStream) { const e = new Error('nepodporováno'); e.uzivatelska = 'Tento prohlížeč neumí vytvořit video. Zkuste aktuální Chrome nebo Safari.'; throw e; }
     const rec = new MediaRecorder(cv.captureStream(V.fps), { mimeType: typ, videoBitsPerSecond: V.bitrate });
     const kusy = []; rec.ondataavailable = e => { if (e.data.size) kusy.push(e.data); };
     const hotovo = new Promise(r => { rec.onstop = r; });
-    vykresliSnimek(c, 0, LB, LZ, false); rec.start(250);
+    kresli(0); rec.start(250);
     const start = performance.now();
     await new Promise(res => {
       const krok = () => {
         const t = (performance.now() - start) / 1000;
-        vykresliSnimek(c, Math.min(t, T), LB, LZ, false); prubeh(Math.min(1, t / T));
+        kresli(Math.min(t, T)); prubeh(Math.min(1, t / T));
         if (t >= T) res(); else requestAnimationFrame(krok);
       };
       requestAnimationFrame(krok);
@@ -837,7 +1123,8 @@
     return { blob: new Blob(kusy, { type: mp4 ? 'video/mp4' : 'video/webm' }), pripona: mp4 ? 'mp4' : 'webm' };
   }
   async function pripravVideo() {
-    if (stav.fotky.length < V.minFotek) { zprava(`Nahrajte aspoň ${V.minFotek} fotky (teď ${stav.fotky.length === 1 ? 'je 1' : 'jsou ' + stav.fotky.length}).`, true, 'zpravaVideo'); return null; }
+    const min = minFotekVidea(), n = stav.fotky.length;
+    if (n < min) { zprava(`Nahrajte aspoň ${min} fotky (teď ${n === 0 ? 'není žádná' : n === 1 ? 'je 1' : 'jsou ' + n}).`, true, 'zpravaVideo'); return null; }
     if (!vyplneno('zpravaVideo')) return null;
     zastavPrehravani();
     const pr = $('prubeh'); pr.hidden = false; pr.value = 0;
@@ -863,7 +1150,12 @@
     const te = terminText(false);
     for (const [k, nazev] of [['destinace', 'Destinace'], ['argument', 'Hlavní argument'], ['popis', 'Popis zájezdu'], ['termin', 'Délka a termín'], ['cena', 'Cena'], ['vCene', 'V ceně'], ['stitek', 'Štítek']]) {
       if (k === 'termin') { if (te) r.push(`- ${nazev}: ${te.t}`); continue; }
-      if (t(k)) r.push(`- ${nazev}: ${k === 'cena' ? N.texty.cenaPredpona + ' ' + t(k) : t(k)}`);
+      if (!polePouzito(k) && stav.format !== 'videoFoto') continue;
+      if (t(k)) r.push(`- ${nazev}: ${k === 'cena' ? N.texty.cenaPredpona + ' ' + cenaS(t(k)) : t(k)}`);
+    }
+    if (jeCarousel()) {
+      const mista = stav.fotky.slice(0, pocetSlidu()).map(f => [f.slide.misto, f.slide.nadpis, f.slide.popis].map(x => (x || '').trim()).filter(Boolean).join(' – ')).filter(Boolean);
+      if (mista.length) { r.push('- Slidy carouselu:'); for (const m of mista) r.push(`  - ${m}`); }
     }
     r.push(`- Odkaz: ${odkaz || '[odkaz na zájezd]'}`);
     r.push('', 'Napiš dvě verze:',
@@ -882,7 +1174,12 @@
   $('odkaz').addEventListener('input', obnovPrompt);
   $('pole').addEventListener('input', obnovPrompt);
   $('pole').addEventListener('click', () => setTimeout(obnovPrompt, 0));
+  $('odkaz').addEventListener('input', () => { if ($('odkaz').value.trim()) $('odkaz').classList.remove('chybi'); });
   $('kopirovatPrompt').addEventListener('click', async () => {
+    if (!$('odkaz').value.trim()) {
+      $('odkaz').classList.add('chybi'); $('odkaz').focus();
+      zprava('Vložte odkaz na zájezd – AI z něj vezme program.', true, 'zpravaPrompt'); return;
+    }
     const txt = sestavPrompt(), ta = $('prompt'); ta.value = txt;
     try { await navigator.clipboard.writeText(txt); zprava('Zkopírováno. Vložte do chatu s AI.', false, 'zpravaPrompt'); }
     catch {
@@ -908,7 +1205,7 @@
     ...[500, 600, 700].map(w => document.fonts.load(`${w} 40px "${P.text}"`, vzorek)),
     document.fonts.load(`400 80px "${P.rucni}"`, vzorek)
   ]).catch(() => {}).finally(() => { nastavFormat(stav.format); nactiLogo(); });
-  window.ckApka = { stav, vyrobObrazek, vyrobVideo, vykresliSnimek, rozlozBanner, rozlozZaver }; // pro testování
+  window.ckApka = { stav, vyrobObrazek, vyrobVideo, vykresliSnimek, rozlozBanner, rozlozZaver, vykresliEditorSlidu, naplanuj }; // pro testování
 })();
 </script>
 </body>

@@ -1,4 +1,4 @@
-# Tvorba příspěvků – CK Poznání (verze 0.3.0)
+# Tvorba příspěvků – CK Poznání (verze 0.4.0)
 
 Jednoduchá webová aplikace pro průvodce a marketing CK Poznání. Vyberete formát, nahrajete fotky a vyplníte texty a stáhnete hotový banner (1:1, 4:5, 9:16) nebo krátké video na Story. Všechno běží v prohlížeči, fotky se nikam neodesílají. Nepotřebuje server, databázi ani přihlášení.
 
@@ -44,3 +44,9 @@ Stačí otevřít `index.html` dvojklikem. Náhled funguje, ale dokud je logo sa
 ## Předání CK
 
 Repozitář jde převést na účet CK (Settings → Transfer ownership). Adresa GitHub Pages se tím změní, takže předat ho **před** rozesláním odkazu průvodcům. Nejlepší je adresa, kterou CK ovládá (např. stránka na jejím webu).
+
+## Formáty (od verze 0.4.0)
+
+- **Bannery** 1:1, 4:5, 9:16 – jeden obrázek z vybrané fotky.
+- **Carousel** 1:1 nebo 4:5 – každá fotka je jeden slide (nejvýš 10). První slide je úvodní, další se vyplňují zvlášť (místo, nadpis, popis, štítek, text nahoře/dole), poslední může být závěrečný s cenou a výzvou. Volba „Bez prvků CK“ vypne logo, termín, cenu a štítky – pro sdílení na vlastním profilu průvodce. Rozvržení se nastavuje v `config.js` v oddílu `carousel`.
+- **Videa** – Story s textem (4 fotky, závěrečná karta) a video z fotek (3–10 fotek, jen malé logo, bez textu).

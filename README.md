@@ -1,4 +1,4 @@
-# Tvorba příspěvků – CK Poznání (verze 0.2.2)
+# Tvorba příspěvků – CK Poznání (verze 0.3.0)
 
 Jednoduchá webová aplikace pro průvodce a marketing CK Poznání. Vyberete formát, nahrajete fotky a vyplníte texty a stáhnete hotový banner (1:1, 4:5, 9:16) nebo krátké video na Story. Všechno běží v prohlížeči, fotky se nikam neodesílají. Nepotřebuje server, databázi ani přihlášení.
 
@@ -10,7 +10,7 @@ Vzhled banneru vychází z návrhu „Bannery 1x1“ (Canva, strana 1), video ze
 |---|---|
 | `index.html` | aplikace (není potřeba upravovat) |
 | `config.js` | nastavení: barvy, písma, logo, texty u polí, rozvržení, časování videa |
-| `pisma.css` | písma Poppins, Baloo 2 a Ms Madi vložená přímo do souboru |
+| `pisma.css` | písma Poppins, Baloo 2 a Hurricane vložená přímo do souboru |
 | `licence-pisem/` | licence písem (SIL Open Font License 1.1) – musí zůstat u písem |
 | `knihovny/` | knihovna mp4-muxer (licence MIT) pro uložení videa jako MP4 – licence musí zůstat u knihovny |
 | `logo.png` | logo CK (verze z webu CK; až bude k dispozici kvalitnější originál, stačí soubor nahradit) |
@@ -34,7 +34,7 @@ Na bezplatném účtu GitHub funguje Pages jen z veřejného repozitáře. Kód 
 
 - **Barvy, písma, logo, rozměry, rozvržení, časování videa:** soubor `config.js` (na GitHubu ikonka tužky → upravit → Commit changes).
 - **Logo:** nahrát soubor `logo.png` do repozitáře (do stejné složky jako `index.html`).
-- **Ručně psané písmo** („Objevte“) je Ms Madi (SIL OFL), volná náhrada písma Mistrully, které je v návrhu v Canvě. Mistrully je zdarma jen pro osobní použití; pro komerční použití v aplikaci by CK musela koupit licenci u autora (Creatype Studio). Po koupi stačí písmo vložit do `pisma.css` a v `config.js` změnit `rucni`.
+- **Ručně psané písmo** („Objevte“) je Hurricane (SIL OFL) – volná náhrada písma Mistrully, stejné písmo se používá i v šablonách v Canvě. Mistrully je zdarma jen pro osobní použití a jeho komerční licence nepokrývá aplikaci, kde si lidé sami tvoří obrázky.
 - **Bezpečné zóny 9:16** (místa, která překryje rozhraní Instagramu) jsou v `config.js` orientační – ověřit podle aktuální specifikace Meta.
 
 ## Test na vlastním počítači

@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.2.2 – 4. 12. 2026',
+  verze: '0.3.0 – 6. 12. 2026',
 
   barvy: {
     modraTmava: '#00386F',   // nadpis (web CK)
@@ -24,8 +24,14 @@ window.NASTAVENI = {
   pisma: {
     nadpis: 'Poppins',            // destinace, argument, cena (odhad podle příspěvků CK – ověřit)
     text: 'Baloo 2',              // štítky, popis zájezdu (web CK)
-    rucni: 'Ms Madi',            // ručně psané úvodní slovo („Objevte“) – volně licencovaná náhrada písma Mistrully z Canvy
-    rucniZesileni: 0.02           // zesílení tahu ručního písma (0 = bez zesílení)
+    rucni: 'Hurricane',           // ručně psané úvodní slovo („Objevte“) – volně licencovaná náhrada písma Mistrully, stejné jako v Canvě
+    rucniZesileni: 0.025,         // zesílení tahu ručního písma (0 = bez zesílení)
+    rucniBarva: 'modraTmava',     // barva ručně psaného slova
+    rucniStin: null,              // stín pod ručním slovem, např. 'rgba(0,40,90,.55)' (null = bez stínu)
+    rucniStinRozmazani: 6,
+    rucniObrys: null,             // obrys ručního slova, např. 'modraTmava' (null = bez obrysu)
+    nadpisBarva: 'zluta',         // barva destinace v banneru
+    nadpisStin: { barva: 'modraTmava', x: 5, y: 5 }  // tvrdý stín destinace jako v carouselu (null = bez stínu); posun je na 100 px písma
   },
 
   logo: {
@@ -33,21 +39,28 @@ window.NASTAVENI = {
   },
 
   texty: {
-    cenaPredpona: 'Již za'  // doplní se před cenu
+    cenaPredpona: 'Již za',   // doplní se před cenu
+    oddelovacTerminu: ' · '   // vloží se mezi délku a termín, když jsou vyplněné obě
   },
 
   // Pole formuláře. „priklad“ se ukazuje vybledle v náhledu, dokud pole nevyplníte (do výsledku se nedostane).
+  // „povinne: true“ = červená hvězdička, bez vyplnění nejde nic stáhnout. „navrhy“ = tlačítka pod polem, která ho vyplní.
   pole: {
-    stitek:    { popisek: 'Štítek nahoře', max: 18, priklad: 'NOVINKA 2027', napoveda: 'Nepovinné. Např. NOVINKA nebo POSLEDNÍ MÍSTA.' },
+    stitek:    { popisek: 'Štítek nahoře', max: 18, priklad: 'NOVINKA 2027', povinne: true, napoveda: 'Vyberte návrh, nebo napište vlastní.',
+                 navrhy: ['NOVINKA 2027', 'LÉTO 2027', 'POSLEDNÍ MÍSTA', 'CYKLOZÁJEZD', 'ZÁJEZDY PO EVROPĚ', '18 DNÍ'] },
     uvod:      { popisek: 'Úvodní slovo (ručně psané)', max: 14, priklad: 'Objevte', napoveda: 'Nepovinné.' },
-    destinace: { popisek: 'Destinace', max: 24, priklad: 'Nový Zéland', napoveda: 'V obrázku se zobrazí velkými písmeny.' },
-    argument:  { popisek: 'Hlavní argument', max: 45, priklad: 'Maximálně 5 klientů na jednoho průvodce' },
-    popis:     { popisek: 'Popis zájezdu', max: 70, priklad: 'Poznávací zájezd napříč Jižním ostrovem s lehkou turistikou', napoveda: 'Nejvýš na 2 řádky.' },
-    termin:    { popisek: 'Délka a termín', max: 32, priklad: '18 dní · 21. 2.–10. 3. 2027' },
-    cena:      { popisek: 'Cena', max: 14, priklad: '144 900 Kč', napoveda: 'Před cenu se doplní „Již za“.' },
+    destinace: { popisek: 'Destinace', max: 24, priklad: 'Nový Zéland', povinne: true, napoveda: 'V obrázku se zobrazí velkými písmeny.' },
+    argument:  { popisek: 'Hlavní argument', max: 45, priklad: 'Maximálně 5 klientů na jednoho průvodce', povinne: true },
+    popis:     { popisek: 'Popis zájezdu', max: 70, priklad: 'Poznávací zájezd napříč Jižním ostrovem s lehkou turistikou', povinne: true, napoveda: 'Nejvýš na 2 řádky.' },
+    delka:     { popisek: 'Délka zájezdu', max: 12, priklad: '18 dní', napoveda: 'Nepovinné. Tečka mezi délkou a termínem se doplní sama.' },
+    termin:    { popisek: 'Termín', max: 24, priklad: '21. 2.–10. 3. 2027', povinne: true },
+    cena:      { popisek: 'Cena', max: 14, priklad: '144 900 Kč', povinne: true, napoveda: 'Před cenu se doplní „Již za“.' },
     vCene:     { popisek: 'Co je v ceně (krátce)', max: 24, priklad: 'včetně letenky', napoveda: 'Nepovinné.' },
-    vyzva:     { popisek: 'Výzva na konci videa', max: 32, priklad: 'Rezervujte na poznani.cz', jenVideo: true }
+    vyzva:     { popisek: 'Výzva na konci videa', max: 32, priklad: 'Rezervujte na poznani.cz', povinne: true, jenVideo: true }
   },
+
+  // Jak moc jsou v náhledu vidět ukázkové texty nevyplněných polí (1 = naplno, 0 = vůbec)
+  nahled: { ukazkaPovinne: 0.35, ukazkaNepovinne: 0.14 },
 
   formaty: {
     '1x1': {
@@ -57,7 +70,7 @@ window.NASTAVENI = {
         prechod: { konec: 560 },                               // bílý přechod shora
         stitek: { x: 40, y: 82, pismo: 32 },                   // žlutý štítek vlevo nahoře
         logo: { x: 798, y: 23, w: 261, h: 128 },               // rámeček pro logo vpravo nahoře
-        uvod: { zaklad: 160, pismo: 110, maxSirka: 700 },      // ručně psané slovo („zaklad“ = účaří)
+        uvod: { zaklad: 165, pismo: 132, maxSirka: 700 },      // ručně psané slovo („zaklad“ = účaří)
         destinace: { y: 241, pismo: 102, min: 56, maxSirka: 960 },
         argument: { y: 319, pismo: 38, min: 28, maxSirka: 960 },
         popis: { y: 392, pismo: 32, radek: 42, maxSirka: 640 },
@@ -72,7 +85,7 @@ window.NASTAVENI = {
         prechod: { konec: 620 },
         stitek: { x: 40, y: 92, pismo: 32 },
         logo: { x: 798, y: 33, w: 261, h: 128 },
-        uvod: { zaklad: 182, pismo: 112, maxSirka: 720 },
+        uvod: { zaklad: 187, pismo: 134, maxSirka: 720 },
         destinace: { y: 265, pismo: 104, min: 56, maxSirka: 960 },
         argument: { y: 347, pismo: 39, min: 28, maxSirka: 960 },
         popis: { y: 422, pismo: 33, radek: 44, maxSirka: 660 },
@@ -88,7 +101,7 @@ window.NASTAVENI = {
         prechod: { konec: 1000 },
         stitek: { x: 65, y: 296, pismo: 34 },
         logo: { x: 715, y: 255, w: 280, h: 137 },
-        uvod: { zaklad: 508, pismo: 152, maxSirka: 820 },
+        uvod: { zaklad: 515, pismo: 180, maxSirka: 820 },
         destinace: { y: 612, pismo: 118, min: 60, maxSirka: 980 },
         argument: { y: 708, pismo: 43, min: 30, maxSirka: 980 },
         popis: { y: 782, pismo: 42, radek: 54, maxSirka: 800 },
@@ -101,6 +114,7 @@ window.NASTAVENI = {
   // Video na Story (9:16): fotky se střídají, texty naskočí, na konci závěrečná karta. Bez zvuku – hudbu přidáte na Instagramu.
   video: {
     fps: 30,
+    minFotek: 4,           // bez tolika fotek nejde video stáhnout
     maxFotek: 4,
     fotka: 2.6,            // kolik sekund je vidět jedna fotka
     prolinani: 0.5,        // délka prolnutí fotek

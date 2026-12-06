@@ -87,6 +87,7 @@
   .s-menou { position:relative; display:block; }
   .s-menou .mena { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--sedy); pointer-events:none; }
   .s-menou input { padding-right:44px; }
+  button[aria-disabled="true"] { opacity:.5; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -1169,7 +1170,15 @@
     return r.join('\n');
   }
   // Zadání je vidět hned po rozbalení a průběžně se aktualizuje
-  const obnovPrompt = () => { const d = $('prompt').closest('details'); if (d.open) $('prompt').value = sestavPrompt(); };
+  // Bez odkazu se zadání neukáže (AI z odkazu bere program zájezdu)
+  const obnovPrompt = () => {
+    const d = $('prompt').closest('details'); if (!d.open) return;
+    const ok = !!$('odkaz').value.trim();
+    $('prompt').value = ok ? sestavPrompt() : '';
+    $('prompt').placeholder = ok ? '' : 'Zadání se zobrazí, až výše vložíte odkaz na zájezd.';
+    $('kopirovatPrompt').setAttribute('aria-disabled', String(!ok));
+    if (ok) zprava('', false, 'zpravaPrompt');
+  };
   $('prompt').closest('details').addEventListener('toggle', obnovPrompt);
   $('odkaz').addEventListener('input', obnovPrompt);
   $('pole').addEventListener('input', obnovPrompt);

@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.4.0 – 6. 12. 2026',
+  verze: '0.4.1 – 6. 12. 2026',
 
   barvy: {
     modraTmava: '#00386F',   // nadpis (web CK)
@@ -57,13 +57,15 @@ window.NASTAVENI = {
     argument:  { popisek: 'Hlavní argument', max: 45, priklad: 'Maximálně 5 klientů na jednoho průvodce', povinne: true, skupiny: ['banner', 'video'],
                  napoveda: 'Nejlepší je to, čím se právě tento zájezd liší. Návrhy použijte, jen když pro zájezd opravdu platí (ověřte na webu u zájezdu).',
                  navrhy: ['V malé skupině se zkušeným průvodcem', 'Letenka v ceně zájezdu', 'Garance odjezdu', 'Ubytování v hotelech se snídaní', 'Cestujeme s vámi už od roku 1993'] },
-    popis:     { popisek: 'Popis zájezdu', max: 70, priklad: 'Poznávací zájezd napříč Jižním ostrovem s lehkou turistikou', povinne: true, napoveda: 'Nejvýš na 2 řádky.', skupiny: ['banner', 'video', 'carousel'] },
+    popis:     { popisek: 'Popis zájezdu', max: 70, priklad: 'Poznávací zájezd napříč Jižním ostrovem s lehkou turistikou', napoveda: 'Nepovinné. Nejvýš na 2 řádky.', skupiny: ['banner', 'video', 'carousel'] },
     delka:     { popisek: 'Délka zájezdu', max: 12, priklad: '18 dní', napoveda: 'Nepovinné. Tečka mezi délkou a termínem se doplní sama.', skupiny: ['banner', 'video', 'carousel'] },
     termin:    { popisek: 'Termín', max: 24, priklad: '21. 2.–10. 3. 2027', povinne: true, skupiny: ['banner', 'video', 'carousel'] },
     typ:       { popisek: 'Typ zájezdu', max: 20, priklad: 'Poznávací zájezd', napoveda: 'Nepovinné. Bílý štítek dole na prvním slidu vedle štítku.', skupiny: ['carousel'] },
     cena:      { popisek: 'Cena', max: 14, priklad: '144 900', povinne: true, napoveda: 'Stačí číslo, „Kč“ se doplní samo. Před cenu se doplní „Již za“.', skupiny: ['banner', 'video', 'zaver'] },
     vCene:     { popisek: 'Co je v ceně (krátce)', max: 24, priklad: 'včetně letenky', napoveda: 'Nepovinné.', skupiny: ['banner', 'video', 'zaver'] },
-    vyzva:     { popisek: 'Výzva na konci', max: 32, priklad: 'Program na poznani.cz', povinne: true, skupiny: ['video', 'zaver'] }
+    vyzva:     { popisek: 'Výzva na konci', max: 32, priklad: 'Program na poznani.cz', povinne: true, skupiny: ['video', 'zaver'],
+                 napoveda: 'Vyberte návrh, nebo napište vlastní.',
+                 navrhy: ['Program na poznani.cz', 'Rezervujte na poznani.cz', 'Více informací na poznani.cz', 'Odkaz najdete v profilu'] }
   },
 
   // Jak moc jsou v náhledu vidět ukázkové texty nevyplněných polí (1 = naplno, 0 = vůbec)
@@ -170,9 +172,9 @@ window.NASTAVENI = {
     },
     // texty jednotlivých slidů (vyplňují se u každé fotky zvlášť)
     pole: {
-      misto:  { popisek: 'Místo', max: 26, priklad: 'Kaikoura', napoveda: 'Ve žlutém štítku za destinací.' },
-      nadpis: { popisek: 'Nadpis', max: 28, priklad: 'Velryby a lachtani' },
-      popis:  { popisek: 'Popis', max: 90, priklad: 'Lachtani jsou přímo na pobřeží. Vyplujte za velrybami.', napoveda: 'Nejvýš na 3 řádky.' },
+      misto:  { popisek: 'Místo', max: 26, priklad: 'Západní pobřeží', napoveda: 'Ve žlutém štítku za destinací. Třeba Západní pobřeží, Jižní Alpy, Severní ostrov.' },
+      nadpis: { popisek: 'Nadpis', max: 28, priklad: 'Jezero Matheson', napoveda: 'Co na fotce je, nebo co tam zažijete. Třeba Jezero Matheson, Lehká turistika, Koupání v únoru.' },
+      popis:  { popisek: 'Popis', max: 90, priklad: 'Ledovec Franze Josefa a jezero, ve kterém se za jasna zrcadlí Mt Cook.', napoveda: 'Nejvýš na 3 řádky.' },
       stitek: { popisek: 'Štítek pod popisem', max: 24, priklad: 'Náročnost 2', napoveda: 'Nepovinné.' }
     }
   },

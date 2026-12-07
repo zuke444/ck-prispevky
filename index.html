@@ -59,6 +59,7 @@
   .fotka .cislo { position:absolute; top:4px; left:4px; background:var(--tmava); color:#fff; font-size:.75rem; font-weight:700; border-radius:6px; padding:0 6px; pointer-events:none; }
   .fotka { touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .fotka img { -webkit-user-drag:none; pointer-events:none; }
+  .fotka.vybrana { touch-action:none; }
   .fotka.tazena { z-index:5; opacity:.85; transition:none; }
   .fotka.tazena button.vyber { box-shadow:0 6px 18px rgba(0,0,0,.25); }
   .fotka.cil button.vyber { border-color:var(--zluta); }
@@ -107,8 +108,7 @@
   .menu.vpravo { left:auto; right:0; }
   .platno-obal { position:relative; }
   .play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:76px; height:76px; border-radius:50%; border:0; background:rgba(0,56,111,.85); color:#fff; font-size:30px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.3); padding-left:6px; }
-  .play.hraje { opacity:0; }
-  .play.hraje:hover, .play.hraje:focus-visible { opacity:.9; }
+  .play.hraje { display:none; }
   .obnoveno { background:#EAF2FB; border:1px solid #BFD5EE; border-radius:10px; padding:8px 12px; font-size:.9rem; margin:0 0 12px; }
   .hlavicka-in { display:flex; justify-content:space-between; align-items:center; gap:12px; }
   .reset { font:inherit; font-size:.85rem; padding:6px 12px; border:1px solid rgba(255,255,255,.5); border-radius:999px; background:transparent; color:#fff; cursor:pointer; }
@@ -133,9 +133,9 @@
     body:not([data-panel="stahnout"]) .panel[data-panel="stahnout"] { display:none; }
     .spodni-lista { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40; background:#fff; border-top:1px solid var(--okraj); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -4px 16px rgba(0,30,60,.08); }
     .spodni-lista button { flex:1; font:inherit; font-size:.75rem; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 4px; border:0; background:none; color:var(--sedy); border-radius:10px; cursor:pointer; }
-    .spodni-lista button span { font-size:1.2rem; line-height:1; }
+    .spodni-lista button svg { display:block; }
     .spodni-lista button[aria-pressed="true"] { color:var(--tmava); background:#EAF2FB; font-weight:700; }
-    .paticka { padding-bottom:96px; }
+    .paticka { display:none; }
     input, textarea { scroll-margin-top:calc(40vh + 120px); scroll-margin-bottom:96px; }
     .nahled .upozorneni { max-height:5.2em; overflow:auto; }
   }
@@ -185,7 +185,7 @@
       <label class="tlacitko sekundarni soubor">Přidat fotky<input type="file" id="fotka" accept="image/*" multiple></label>
       <div class="fotky" id="fotky"></div>
       <p class="napoveda" id="napovedaFotky"></p>
-      <p class="napoveda">Pořadí změníte přetažením fotky (na telefonu ji podržte a táhněte). Výřez se nastavuje pro každou fotku a formát zvlášť. Používejte vlastní fotky ze zájezdu a jen místa a situace, které zájezd opravdu nabízí.</p>
+      <p class="napoveda">Pořadí změníte přetažením fotky. Doporučujeme autentické fotky ze zájezdů.</p>
     </div>
 
     <div class="karta panel" data-panel="slidy" id="kartaCarousel" hidden>
@@ -234,7 +234,7 @@
     <div class="karta panel" data-panel="stahnout">
       <h2>Popisek k příspěvku</h2>
       <p class="napoveda">Zkopírujte zadání a vložte ho do chatu s AI (např. ChatGPT nebo Gemini). AI napíše popisek pro Facebook a Instagram. Fotky s lidmi do AI nevkládejte.</p>
-      <label class="pole"><span class="pole-hlavicka"><span>Odkaz na zájezd<span class="povinne" id="hv-odkaz" aria-hidden="true">*</span></span></span><input type="url" id="odkaz" maxlength="300" placeholder="https://www.poznani.cz/…"><span class="napoveda" id="napovedaOdkaz">AI z odkazu vezme program zájezdu.</span></label>
+      <label class="pole"><span class="pole-hlavicka"><span>Odkaz na zájezd<span class="povinne" id="hv-odkaz" aria-hidden="true">*</span></span></span><input type="url" id="odkaz" maxlength="300" placeholder="https://www.poznani.cz/…"><span class="napoveda" id="napovedaOdkaz">AI z odkazu vezme informace o zájezdu.</span></label>
       <button type="button" class="tlacitko sekundarni" id="kopirovatPrompt">Zkopírovat zadání pro AI</button>
       <p class="zprava" id="zpravaPrompt" aria-live="polite"></p>
       <details><summary>Zobrazit zadání</summary><textarea id="prompt" readonly rows="14"></textarea></details>
@@ -244,10 +244,10 @@
 </main>
 
 <nav class="spodni-lista" aria-label="Sekce">
-  <button type="button" data-panel="fotky" aria-pressed="true"><span aria-hidden="true">🖼</span>Fotky</button>
-  <button type="button" data-panel="texty" aria-pressed="false"><span aria-hidden="true">✎</span>Texty</button>
-  <button type="button" data-panel="slidy" aria-pressed="false" id="tabSlidy" hidden><span aria-hidden="true">▤</span>Slidy</button>
-  <button type="button" data-panel="stahnout" aria-pressed="false"><span aria-hidden="true">⤓</span>Stáhnout</button>
+  <button type="button" data-panel="fotky" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>Fotky</button>
+  <button type="button" data-panel="texty" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17.5 13.5l3 3-5 5h-3v-3z"/></svg>Texty</button>
+  <button type="button" data-panel="slidy" aria-pressed="false" id="tabSlidy" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v10M21 7v10"/></svg>Slidy</button>
+  <button type="button" data-panel="stahnout" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Stáhnout</button>
 </nav>
 
 
@@ -927,7 +927,7 @@
       if (N.pole[k].povinne) $('txt-' + k).required = jePovinne(k);
     }
     $('hv-odkaz').hidden = jeNereklama();
-    $('napovedaOdkaz').textContent = jeNereklama() ? 'Nepovinné. Když ho vložíte, AI ho může na konci zmínit.' : 'AI z odkazu vezme program zájezdu.';
+    $('napovedaOdkaz').textContent = jeNereklama() ? 'Nepovinné. Když ho vložíte, AI ho může na konci zmínit.' : 'AI z odkazu vezme informace o zájezdu.';
     if (typeof obnovPrompt === 'function') obnovPrompt();
     vykresliEditorSlidu();
   }
@@ -1043,7 +1043,7 @@
   function vykresliFotky() {
     const obal = $('fotky'); obal.innerHTML = '';
     stav.fotky.forEach((f, i) => {
-      const d = document.createElement('div'); d.className = 'fotka';
+      const d = document.createElement('div'); d.className = 'fotka' + (i === stav.vybrana ? ' vybrana' : '');
       d.dataset.i = i;
       d.innerHTML = `<button type="button" class="vyber" aria-pressed="${i === stav.vybrana}" aria-label="Vybrat fotku ${i + 1}"><img alt="" src="${f.nahled}" draggable="false"></button><span class="cislo">${i + 1}</span>
         <button type="button" class="smazat" data-a="smazat" aria-label="Odebrat fotku ${i + 1}">✕</button>
@@ -1066,7 +1066,8 @@
   const obalFotek = $('fotky');
   obalFotek.addEventListener('pointerdown', e => {
     const d = e.target.closest('.fotka'); if (!d || e.target.closest('[data-a]')) return;
-    const dotyk = e.pointerType !== 'mouse';
+    // vybranou fotkou jde hýbat hned, ostatní se na dotyku musí podržet (aby šlo posouvat stránku)
+    const dotyk = e.pointerType !== 'mouse' && +d.dataset.i !== stav.vybrana;
     presun = { i: +d.dataset.i, d, id: e.pointerId, x0: e.clientX, y0: e.clientY, aktivni: false, cil: +d.dataset.i, dotyk };
     if (dotyk) presun.casovac = setTimeout(() => { if (presun) aktivujPresun(); }, 280);
   });
@@ -1118,6 +1119,8 @@
   const prsty = new Map(); let tah = null, stipnuti = null;
   const vzdalenost = () => { const [a, b] = [...prsty.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const stred = () => { const v = [...prsty.values()]; return { x: v.reduce((s, p) => s + p.x, 0) / v.length, y: v.reduce((s, p) => s + p.y, 0) / v.length }; };
+  // klepnutí do náhledu během přehrávání ho zastaví
+  platno.addEventListener('click', () => { if (stav.prehrava) { zastavPrehravani(); naplanuj(); } });
   platno.addEventListener('pointerdown', e => {
     if (!stav.fotky[stav.vybrana] || stav.prehrava) return;
     prsty.set(e.pointerId, { x: e.clientX, y: e.clientY }); platno.setPointerCapture(e.pointerId); platno.classList.add('tahne');
@@ -1219,13 +1222,12 @@
   // ---------- video ----------
   function zastavPrehravani() {
     if (stav.prehrava) cancelAnimationFrame(stav.prehrava);
-    stav.prehrava = 0; $('prehrat').classList.remove('hraje'); $('prehrat').setAttribute('aria-label', 'Přehrát náhled videa');
-    $('prehrat').innerHTML = '<span aria-hidden="true">▶</span>';
+    stav.prehrava = 0; $('prehrat').classList.remove('hraje');
   }
   $('prehrat').addEventListener('click', () => {
     if (stav.prehrava) { zastavPrehravani(); naplanuj(); return; }
     const kresli = kresliciFunkce(ctx, true), T = delkaVidea(), start = performance.now();
-    $('prehrat').classList.add('hraje'); $('prehrat').setAttribute('aria-label', 'Zastavit náhled'); $('prehrat').innerHTML = '<span aria-hidden="true">❚❚</span>';
+    $('prehrat').classList.add('hraje');
     const krok = () => {
       const t = (performance.now() - start) / 1000;
       if (t > T) { zastavPrehravani(); naplanuj(); return; }
@@ -1388,7 +1390,7 @@
   $('kopirovatPrompt').addEventListener('click', async () => {
     if (!jeNereklama() && !$('odkaz').value.trim()) {
       $('odkaz').classList.add('chybi'); $('odkaz').focus();
-      zprava('Vložte odkaz na zájezd – AI z něj vezme program.', true, 'zpravaPrompt'); return;
+      zprava('Vložte odkaz na zájezd – AI z něj vezme informace o zájezdu.', true, 'zpravaPrompt'); return;
     }
     const txt = sestavPrompt(), ta = $('prompt'); ta.value = txt;
     try { await navigator.clipboard.writeText(txt); zprava('Zkopírováno. Vložte do chatu s AI.', false, 'zpravaPrompt'); }

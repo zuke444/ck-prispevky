@@ -57,8 +57,16 @@
   .fotka button.vyber[aria-pressed="true"] { border-color:var(--modra); }
   .fotka img { width:100%; height:100%; object-fit:cover; display:block; }
   .fotka .cislo { position:absolute; top:4px; left:4px; background:var(--tmava); color:#fff; font-size:.75rem; font-weight:700; border-radius:6px; padding:0 6px; pointer-events:none; }
-  .fotka .ovl { display:flex; justify-content:space-between; margin-top:2px; }
+  .fotka { touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .fotka img { -webkit-user-drag:none; pointer-events:none; }
+  .fotka.tazena { z-index:5; opacity:.85; transition:none; }
+  .fotka.tazena button.vyber { box-shadow:0 6px 18px rgba(0,0,0,.25); }
+  .fotka.cil button.vyber { border-color:var(--zluta); }
+  .fotka .smazat { position:absolute; top:-8px; right:-8px; width:28px; height:28px; border-radius:50%; border:1px solid var(--okraj); background:#fff; color:var(--text); font-size:.85rem; line-height:1; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  .fotka .ovl { display:none; justify-content:space-between; margin-top:2px; }
+  @media (hover:hover) and (pointer:fine) { .fotka .ovl { display:flex; } }
   .fotka .ovl button { font:inherit; font-size:.8rem; border:1px solid var(--okraj); background:#fff; border-radius:6px; padding:0 6px; cursor:pointer; color:var(--text); }
+  .nahled .rozsah { width:100%; max-width:520px; margin:0; }
   .upozorneni { list-style:none; margin:0; padding:0; width:100%; }
   .upozorneni li { background:#FFF7D6; border:1px solid #F0D768; border-radius:8px; padding:8px 10px; margin-top:6px; font-size:.9rem; }
   .zprava { min-height:1.2em; margin:4px 0 0; font-size:.9rem; }
@@ -102,6 +110,7 @@
 <main class="app">
   <section class="nahled" aria-label="Náhled">
     <div class="platno-obal"><canvas id="platno" width="1080" height="1080" role="img" aria-label="Náhled"></canvas></div>
+    <label class="rozsah" id="zoomObal">Přiblížení <input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
     <p class="napoveda" id="napovedaTah">Po výběru fotky ji posunete tažením v náhledu.</p>
     <label class="prepinac" id="zonaObal" hidden><input type="checkbox" id="zona" checked> Ukázat místa, která překryje Instagram</label>
     <ul class="upozorneni" id="upozorneni" aria-live="polite"></ul>
@@ -119,15 +128,16 @@
       <label class="tlacitko sekundarni soubor">Přidat fotky<input type="file" id="fotka" accept="image/*" multiple></label>
       <div class="fotky" id="fotky"></div>
       <p class="napoveda" id="napovedaFotky">Obrázek se vytvoří z vybrané fotky. Video potřebuje 4 fotky a použije je v tomto pořadí.</p>
-      <label class="rozsah">Přiblížení <input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
-      <button type="button" class="odkaz" id="obnovitVyrez">Vycentrovat fotku</button>
-      <p class="napoveda">Výřez se nastavuje pro každou fotku a formát zvlášť. Používejte vlastní fotky ze zájezdu a jen místa a situace, které zájezd opravdu nabízí.</p>
+      <p class="napoveda">Pořadí změníte přetažením fotky (na telefonu ji podržte a táhněte). Výřez se nastavuje pro každou fotku a formát zvlášť. Používejte vlastní fotky ze zájezdu a jen místa a situace, které zájezd opravdu nabízí.</p>
     </div>
 
     <div class="karta" id="kartaCarousel" hidden>
       <h2>Slidy carouselu</h2>
-      <label class="zaskrt"><input type="checkbox" id="carZaver" checked> <span>Poslední slide je závěrečný (cena a výzva)</span></label>
-      <label class="zaskrt"><input type="checkbox" id="carPruvodce"> <span>Bez prvků CK – bez loga, termínu, ceny a štítků (třeba pro sdílení na vlastním profilu)</span></label>
+      <div role="radiogroup" aria-label="Druh carouselu">
+        <label class="zaskrt"><input type="radio" name="carRezim" value="zaver" checked> <span>Propagace zájezdu se závěrečným slidem (cena a výzva)</span></label>
+        <label class="zaskrt"><input type="radio" name="carRezim" value="bezZaveru"> <span>Propagace zájezdu bez závěrečného slidu</span></label>
+        <label class="zaskrt"><input type="radio" name="carRezim" value="pruvodce"> <span>Bez prvků CK – jen fotky s popisky, bez loga, termínu, ceny a štítků (třeba pro vlastní profil)</span></label>
+      </div>
       <p class="napoveda" id="carInfo"></p>
       <div id="slideEditor"></div>
     </div>
@@ -168,7 +178,7 @@
     <div class="karta">
       <h2>Popisek k příspěvku</h2>
       <p class="napoveda">Zkopírujte zadání a vložte ho do chatu s AI (např. ChatGPT nebo Gemini). AI napíše popisek pro Facebook a Instagram. Fotky s lidmi do AI nevkládejte.</p>
-      <label class="pole"><span class="pole-hlavicka"><span>Odkaz na zájezd<span class="povinne" aria-hidden="true">*</span></span></span><input type="url" id="odkaz" maxlength="300" placeholder="https://www.poznani.cz/…" required aria-required="true"><span class="napoveda">AI z odkazu vezme program zájezdu.</span></label>
+      <label class="pole"><span class="pole-hlavicka"><span>Odkaz na zájezd<span class="povinne" id="hv-odkaz" aria-hidden="true">*</span></span></span><input type="url" id="odkaz" maxlength="300" placeholder="https://www.poznani.cz/…"><span class="napoveda" id="napovedaOdkaz">AI z odkazu vezme program zájezdu.</span></label>
       <button type="button" class="tlacitko sekundarni" id="kopirovatPrompt">Zkopírovat zadání pro AI</button>
       <p class="zprava" id="zpravaPrompt" aria-live="polite"></p>
       <details><summary>Zobrazit zadání</summary><textarea id="prompt" readonly rows="14"></textarea></details>
@@ -221,11 +231,14 @@
     if (stav.car.zaver && i === pocetSlidu() - 1) return 'zaver';
     return 'misto';
   }
+  // Příspěvek, který není reklamou na zájezd: video z fotek a carousel bez prvků CK
+  const jeNereklama = () => stav.format === 'videoFoto' || (jeCarousel() && stav.car.pruvodce);
+  const jePovinne = k => !!N.pole[k].povinne && !jeNereklama();
   const maZaver = () => !stav.car.pruvodce && stav.car.zaver && pocetSlidu() > 1;
   // Ukazuje se pole v aktuálním formátu?
   function polePouzito(k, fk) {
     const g = skupina(fk || stav.format), sk = N.pole[k].skupiny || ['banner', 'video', 'carousel'];
-    if (g === 'videoFoto') return false;
+    if (g === 'videoFoto') return k === 'destinace';
     if (g === 'carousel') {
       if (stav.car.pruvodce) return k === 'destinace';
       return sk.includes('carousel') || (sk.includes('zaver') && stav.car.zaver);
@@ -633,7 +646,7 @@
     const ar = hodnota('argument', nahled);
     if (ar) L.prvky.argument = { ...naRadek(c, ar.t, 500, P.text, Z.argument.pismo, 24, 980), ukazka: ar.ukazka };
     const vy = hodnota('vyzva', nahled);
-    if (vy) L.prvky.vyzva = { ...naRadek(c, vy.t, 700, P.nadpis, Z.vyzva.pismo, 30, 980), ukazka: vy.ukazka };
+    if (vy) L.prvky.vyzva = { ...naRadek(c, vy.t, 700, P.nadpis, Z.vyzva.pismo, 28, 980 - Z.vyzva.vyska * 1.1), ukazka: vy.ukazka };
     return L;
   }
   function kresliZaver(c, L, alfa, anim) {
@@ -668,7 +681,16 @@
     }
     if (p.vCene) { A = anim('vCene'); sAnimaci(c, A.a, A.dy, p.vCene.ukazka, () => textNaStred(c, p.vCene.t, W / 2, Z.vCene.y, font(700, p.vCene.s, P.nadpis), barva('bila'))); }
     if (p.argument) { A = anim('argument'); sAnimaci(c, A.a, A.dy, p.argument.ukazka, () => textNaStred(c, p.argument.t, W / 2, Z.argument.y, font(500, p.argument.s, P.text), barva('sedaSvetla'))); }
-    if (p.vyzva) { A = anim('vyzva'); sAnimaci(c, A.a, A.dy, p.vyzva.ukazka, () => textNaStred(c, p.vyzva.t, W / 2, Z.vyzva.y, font(700, p.vyzva.s, P.nadpis), barva('bila'))); }
+    if (p.vyzva) {
+      // výzva jako bílé tlačítko s tmavě modrým textem
+      A = anim('vyzva');
+      sAnimaci(c, A.a, A.dy, p.vyzva.ukazka, () => {
+        const f = font(700, p.vyzva.s, P.nadpis); c.font = f;
+        const h = Z.vyzva.vyska, w = c.measureText(p.vyzva.t).width + h * 1.1;
+        c.fillStyle = barva('bila'); zaoblenyObdelnik(c, W / 2 - w / 2, Z.vyzva.y - h / 2, w, h, h / 2); c.fill();
+        textNaStred(c, p.vyzva.t, W / 2, Z.vyzva.y, f, barva('modraTmava'));
+      });
+    }
     c.restore();
   }
 
@@ -802,7 +824,7 @@
     const Z = F.bezpecnaZona || {};
     $('zonaObal').hidden = !(Z.nahore || Z.dole);
     $('kartaObrazek').hidden = jeVideo(); $('kartaVideo').hidden = !jeVideo();
-    $('kartaCarousel').hidden = !jeCarousel(); $('kartaTexty').hidden = k === 'videoFoto';
+    $('kartaCarousel').hidden = !jeCarousel(); $('kartaTexty').hidden = false;
     $('napovedaFotky').textContent = jeCarousel() ? 'Každá fotka je jeden slide carouselu, v tomto pořadí.'
       : jeStory() ? 'Video potřebuje 4 fotky a použije je v tomto pořadí.'
       : k === 'videoFoto' ? `Video použije ${VF.minFotek}–${VF.maxFotek} fotek v tomto pořadí.`
@@ -817,7 +839,14 @@
   }
   // Viditelnost polí podle formátu a nastavení carouselu
   function aktualizujPole() {
-    for (const k of Object.keys(N.pole)) $('obal-' + k).hidden = !polePouzito(k);
+    for (const k of Object.keys(N.pole)) {
+      $('obal-' + k).hidden = !polePouzito(k);
+      if ($('hv-' + k)) $('hv-' + k).hidden = !jePovinne(k);
+      if (N.pole[k].povinne) $('txt-' + k).required = jePovinne(k);
+    }
+    $('hv-odkaz').hidden = jeNereklama();
+    $('napovedaOdkaz').textContent = jeNereklama() ? 'Nepovinné. Když ho vložíte, AI ho může na konci zmínit.' : 'AI z odkazu vezme program zájezdu.';
+    if (typeof obnovPrompt === 'function') obnovPrompt();
     vykresliEditorSlidu();
   }
   // Texty vybraného slidu carouselu
@@ -851,8 +880,9 @@
       ob.appendChild(lab);
     }
   }
-  $('carZaver').addEventListener('change', e => { stav.car.zaver = e.target.checked; aktualizujPole(); naplanuj(); });
-  $('carPruvodce').addEventListener('change', e => { stav.car.pruvodce = e.target.checked; $('carZaver').disabled = e.target.checked; aktualizujPole(); naplanuj(); });
+  for (const r of document.querySelectorAll('input[name="carRezim"]')) r.addEventListener('change', () => {
+    stav.car.zaver = r.value === 'zaver'; stav.car.pruvodce = r.value === 'pruvodce'; aktualizujPole(); naplanuj();
+  });
   function synchronizujZoom() {
     const f = stav.fotky[stav.vybrana];
     $('zoom').value = f ? f.vyrez[klicRozvrzeni(stav.format)].zoom : 1;
@@ -862,7 +892,7 @@
   const poleObal = $('pole');
   for (const [k, d] of Object.entries(N.pole)) {
     const lab = document.createElement('label'); lab.className = 'pole'; lab.id = 'obal-' + k;
-    const hv = d.povinne ? '<span class="povinne" aria-hidden="true">*</span>' : '';
+    const hv = d.povinne ? `<span class="povinne" id="hv-${k}" aria-hidden="true">*</span>` : '';
     lab.innerHTML = `<span class="pole-hlavicka"><span>${esc(d.popisek)}${hv}</span><span class="pocitadlo" id="poc-${k}">0/${d.max}</span></span>`;
     const inp = document.createElement('input');
     inp.type = 'text'; inp.maxLength = d.max; inp.placeholder = 'Např. ' + d.priklad; inp.id = 'txt-' + k; inp.autocomplete = 'off';
@@ -922,17 +952,20 @@
     if (chyby) zprava(`${chyby} fotku se nepodařilo otevřít. Zkuste JPG nebo PNG.`, true); else zprava('');
     if (stav.vybrana >= stav.fotky.length) stav.vybrana = 0;
     vykresliFotky(); synchronizujZoom();
-    $('napovedaTah').textContent = 'Fotku posunete tažením v náhledu, přiblížíte posuvníkem.';
+    $('napovedaTah').textContent = 'Fotku posunete tažením v náhledu, přiblížíte dvěma prsty nebo posuvníkem.';
     naplanuj();
   });
   function vykresliFotky() {
     const obal = $('fotky'); obal.innerHTML = '';
     stav.fotky.forEach((f, i) => {
       const d = document.createElement('div'); d.className = 'fotka';
-      d.innerHTML = `<button type="button" class="vyber" aria-pressed="${i === stav.vybrana}" aria-label="Vybrat fotku ${i + 1}"><img alt="" src="${f.nahled}"></button><span class="cislo">${i + 1}</span>
-        <div class="ovl"><button type="button" data-a="vlevo" aria-label="Posunout dřív">←</button><button type="button" data-a="smazat" aria-label="Odebrat fotku">✕</button><button type="button" data-a="vpravo" aria-label="Posunout později">→</button></div>`;
-      d.querySelector('.vyber').addEventListener('click', () => { stav.vybrana = i; vykresliFotky(); synchronizujZoom(); naplanuj(); });
-      d.querySelectorAll('.ovl button').forEach(b => b.addEventListener('click', () => {
+      d.dataset.i = i;
+      d.innerHTML = `<button type="button" class="vyber" aria-pressed="${i === stav.vybrana}" aria-label="Vybrat fotku ${i + 1}"><img alt="" src="${f.nahled}" draggable="false"></button><span class="cislo">${i + 1}</span>
+        <button type="button" class="smazat" data-a="smazat" aria-label="Odebrat fotku ${i + 1}">✕</button>
+        <div class="ovl"><button type="button" data-a="vlevo" aria-label="Posunout dřív">←</button><button type="button" data-a="vpravo" aria-label="Posunout později">→</button></div>`;
+      d.querySelector('.vyber').addEventListener('click', () => { if (presun && presun.potlacitKlik) return; stav.vybrana = i; vykresliFotky(); synchronizujZoom(); naplanuj(); });
+      d.addEventListener('contextmenu', e => e.preventDefault());
+      d.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
         const a = b.dataset.a, F = stav.fotky;
         if (a === 'smazat') { F.splice(i, 1); if (stav.vybrana >= F.length) stav.vybrana = Math.max(0, F.length - 1); }
         if (a === 'vlevo' && i > 0) { [F[i - 1], F[i]] = [F[i], F[i - 1]]; stav.vybrana = i - 1; }
@@ -943,24 +976,86 @@
     });
     vykresliEditorSlidu();
   }
+  // Přetažení fotky na jiné místo (myš: táhnout; dotyk: podržet a táhnout)
+  let presun = null;
+  const obalFotek = $('fotky');
+  obalFotek.addEventListener('pointerdown', e => {
+    const d = e.target.closest('.fotka'); if (!d || e.target.closest('[data-a]')) return;
+    const dotyk = e.pointerType !== 'mouse';
+    presun = { i: +d.dataset.i, d, id: e.pointerId, x0: e.clientX, y0: e.clientY, aktivni: false, cil: +d.dataset.i, dotyk };
+    if (dotyk) presun.casovac = setTimeout(() => { if (presun) aktivujPresun(); }, 280);
+  });
+  function aktivujPresun() {
+    presun.aktivni = true; presun.d.classList.add('tazena');
+    try { presun.d.setPointerCapture(presun.id); } catch {}
+    if (navigator.vibrate) navigator.vibrate(15);
+  }
+  obalFotek.addEventListener('touchmove', e => { if (presun && presun.aktivni) e.preventDefault(); }, { passive: false });
+  window.addEventListener('pointermove', e => {
+    if (!presun || e.pointerId !== presun.id) return;
+    const dx = e.clientX - presun.x0, dy = e.clientY - presun.y0, vzd = Math.hypot(dx, dy);
+    if (!presun.aktivni) {
+      if (presun.dotyk) { if (vzd > 10) { clearTimeout(presun.casovac); presun = null; } return; } // posouvá stránku
+      if (vzd > 6) aktivujPresun(); else return;
+    }
+    presun.d.style.transform = `translate(${dx}px, ${dy}px)`;
+    let cil = presun.i, nejbl = Infinity;
+    for (const el of obalFotek.children) {
+      if (el === presun.d) continue;
+      const r = el.getBoundingClientRect(), d2 = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (d2 < nejbl) { nejbl = d2; cil = +el.dataset.i; }
+      el.classList.remove('cil');
+    }
+    // když je prst blíž původnímu místu než jiné fotce, zůstane na místě
+    const r0 = presun.r0 || (presun.r0 = { x: presun.x0, y: presun.y0 });
+    if (Math.hypot(e.clientX - r0.x, e.clientY - r0.y) < nejbl) cil = presun.i;
+    presun.cil = cil;
+    if (cil !== presun.i) obalFotek.children[cil].classList.add('cil');
+  });
+  const konecPresunu = e => {
+    if (!presun || (e && e.pointerId !== presun.id)) return;
+    clearTimeout(presun.casovac);
+    if (presun.aktivni) {
+      const { i, cil } = presun, F = stav.fotky;
+      presun.potlacitKlik = true;
+      if (cil !== i) { const [f] = F.splice(i, 1); F.splice(cil, 0, f); }
+      stav.vybrana = cil;
+      const p = presun; setTimeout(() => { if (presun === p) presun = null; }, 0);
+      vykresliFotky(); synchronizujZoom(); naplanuj();
+    } else presun = null;
+  };
+  window.addEventListener('pointerup', konecPresunu); window.addEventListener('pointercancel', konecPresunu);
+
   $('zoom').addEventListener('input', e => { const f = stav.fotky[stav.vybrana]; if (!f) return; f.vyrez[klicRozvrzeni(stav.format)].zoom = +e.target.value; naplanuj(); });
-  $('obnovitVyrez').addEventListener('click', () => { const f = stav.fotky[stav.vybrana]; if (!f) return; f.vyrez[klicRozvrzeni(stav.format)] = { fx: 0.5, fy: 0.5, zoom: 1 }; synchronizujZoom(); naplanuj(); });
   $('zona').addEventListener('change', naplanuj);
 
-  // posun fotky tažením
-  let tah = null;
+  // posun fotky tažením, přiblížení dvěma prsty
+  const prsty = new Map(); let tah = null, stipnuti = null;
+  const vzdalenost = () => { const [a, b] = [...prsty.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const stred = () => { const v = [...prsty.values()]; return { x: v.reduce((s, p) => s + p.x, 0) / v.length, y: v.reduce((s, p) => s + p.y, 0) / v.length }; };
   platno.addEventListener('pointerdown', e => {
     if (!stav.fotky[stav.vybrana] || stav.prehrava) return;
-    tah = { x: e.clientX, y: e.clientY }; platno.setPointerCapture(e.pointerId); platno.classList.add('tahne');
+    prsty.set(e.pointerId, { x: e.clientX, y: e.clientY }); platno.setPointerCapture(e.pointerId); platno.classList.add('tahne');
+    const v = stav.fotky[stav.vybrana].vyrez[klicRozvrzeni(stav.format)];
+    if (prsty.size === 2) stipnuti = { d: vzdalenost(), zoom: v.zoom };
+    tah = stred();
   });
   platno.addEventListener('pointermove', e => {
-    if (!tah || !stav.meritko) return;
+    if (!prsty.has(e.pointerId) || !stav.meritko) return;
+    prsty.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const m = stav.meritko, k = platno.width / platno.getBoundingClientRect().width;
     const v = stav.fotky[stav.vybrana].vyrez[klicRozvrzeni(stav.format)];
-    v.fx -= (e.clientX - tah.x) * k / m.s / m.iw; v.fy -= (e.clientY - tah.y) * k / m.s / m.ih;
-    tah = { x: e.clientX, y: e.clientY }; naplanuj();
+    const st = stred();
+    v.fx -= (st.x - tah.x) * k / m.s / m.iw; v.fy -= (st.y - tah.y) * k / m.s / m.ih;
+    if (stipnuti && prsty.size === 2) { v.zoom = clamp(stipnuti.zoom * vzdalenost() / stipnuti.d, 1, 3); $('zoom').value = v.zoom; }
+    tah = st; naplanuj();
   });
-  const konecTahu = () => { tah = null; platno.classList.remove('tahne'); };
+  const konecTahu = e => {
+    prsty.delete(e.pointerId);
+    if (prsty.size < 2) stipnuti = null;
+    tah = prsty.size ? stred() : null;
+    if (!prsty.size) platno.classList.remove('tahne');
+  };
   platno.addEventListener('pointerup', konecTahu); platno.addEventListener('pointercancel', konecTahu);
   platno.addEventListener('wheel', e => {
     const f = stav.fotky[stav.vybrana]; if (!f || stav.prehrava) return;
@@ -998,7 +1093,7 @@
   const maFotku = id => { if (!stav.fotky.length) { zprava('Nejdřív přidejte fotku.', true, id); return false; } return true; };
   // Povinná pole: bez nich nejde nic stáhnout ani sdílet
   function vyplneno(id) {
-    const chybi = Object.entries(N.pole).filter(([k, d]) => d.povinne && polePouzito(k) && !(stav.texty[k] || '').trim());
+    const chybi = Object.entries(N.pole).filter(([k]) => jePovinne(k) && polePouzito(k) && !(stav.texty[k] || '').trim());
     for (const k of Object.keys(N.pole)) $('txt-' + k).classList.toggle('chybi', chybi.some(([x]) => x === k));
     if (!chybi.length) return true;
     zprava('Vyplňte povinná pole: ' + chybi.map(([, d]) => d.popisek).join(', ') + '.', true, id);
@@ -1145,6 +1240,7 @@
 
   // ---------- zadání pro AI ----------
   function sestavPrompt() {
+    if (jeNereklama()) return sestavPromptNereklama();
     const t = k => (stav.texty[k] || '').trim();
     const odkaz = $('odkaz').value.trim();
     const r = ['Napiš popisek k příspěvku cestovní kanceláře CK Poznání na Facebook a Instagram.', '', 'Údaje z obrázku:'];
@@ -1170,10 +1266,29 @@
     return r.join('\n');
   }
   // Zadání je vidět hned po rozbalení a průběžně se aktualizuje
-  // Bez odkazu se zadání neukáže (AI z odkazu bere program zájezdu)
+  // Zadání pro příspěvek, který není reklamou (video z fotek, carousel bez prvků CK)
+  function sestavPromptNereklama() {
+    const de = (stav.texty.destinace || '').trim(), odkaz = $('odkaz').value.trim();
+    const r = ['Napiš krátký popisek k příspěvku s fotkami z cesty na Facebook a Instagram. Není to reklama na zájezd – jde o sdílení zážitků a atmosféry z místa.', '', 'Údaje:'];
+    if (de) r.push(`- Destinace: ${de}`);
+    if (jeCarousel()) {
+      const mista = stav.fotky.slice(0, pocetSlidu()).map(f => [f.slide.misto, f.slide.nadpis, f.slide.popis].map(x => (x || '').trim()).filter(Boolean).join(' – ')).filter(Boolean);
+      if (mista.length) { r.push('- Co je na fotkách (popořadě):'); for (const m of mista) r.push(`  - ${m}`); }
+    }
+    if (odkaz) r.push(`- Odkaz na zájezd: ${odkaz}`);
+    if (r.length === 3) r.push('- (žádné údaje – zeptej se, co je na fotkách a kde vznikly)');
+    r.push('', 'Napiš dvě verze:', '1. Facebook: 2–4 krátké věty.', '2. Instagram: 2–4 krátké věty a 3–5 hashtagů podle destinace a míst.',
+      '', 'Pravidla:',
+      '- Vykej. Piš přirozeně, jako člověk, který tam byl, ne jako reklama. Bez superlativů, bez cen a bez výzev k nákupu nebo rezervaci.',
+      '- Použij jen údaje uvedené výše. Nevymýšlej zážitky, počasí, jména ani podrobnosti, které tu nejsou. Když je údajů málo, napiš kratší popisek, nebo se zeptej, co na fotkách je.',
+      odkaz ? '- Odkaz můžeš na konci zmínit jednou nenápadnou větou (na Instagramu „Odkaz najdete v profilu.“).' : '- Nepřidávej žádný odkaz ani výzvu.',
+      '- Na konci napiš, jestli v popisku je něco, co v údajích není.');
+    return r.join('\n');
+  }
+  // Bez odkazu se zadání neukáže (AI z odkazu bere program zájezdu); u nereklamních příspěvků je odkaz nepovinný
   const obnovPrompt = () => {
     const d = $('prompt').closest('details'); if (!d.open) return;
-    const ok = !!$('odkaz').value.trim();
+    const ok = jeNereklama() || !!$('odkaz').value.trim();
     $('prompt').value = ok ? sestavPrompt() : '';
     $('prompt').placeholder = ok ? '' : 'Zadání se zobrazí, až výše vložíte odkaz na zájezd.';
     $('kopirovatPrompt').setAttribute('aria-disabled', String(!ok));
@@ -1185,7 +1300,7 @@
   $('pole').addEventListener('click', () => setTimeout(obnovPrompt, 0));
   $('odkaz').addEventListener('input', () => { if ($('odkaz').value.trim()) $('odkaz').classList.remove('chybi'); });
   $('kopirovatPrompt').addEventListener('click', async () => {
-    if (!$('odkaz').value.trim()) {
+    if (!jeNereklama() && !$('odkaz').value.trim()) {
       $('odkaz').classList.add('chybi'); $('odkaz').focus();
       zprava('Vložte odkaz na zájezd – AI z něj vezme program.', true, 'zpravaPrompt'); return;
     }

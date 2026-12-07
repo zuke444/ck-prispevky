@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.4.1 – 6. 12. 2026',
+  verze: '0.5.0 – 7. 12. 2026',
 
   barvy: {
     modraTmava: '#00386F',   // nadpis (web CK)
@@ -52,7 +52,7 @@ window.NASTAVENI = {
                  napoveda: 'Vyberte návrh, nebo napište vlastní.',
                  navrhy: ['NOVINKA 2027', 'LÉTO 2027', 'POSLEDNÍ MÍSTA', 'CYKLOZÁJEZD', 'ZÁJEZDY PO EVROPĚ'] },
     uvod:      { popisek: 'Úvodní slovo (ručně psané)', max: 14, priklad: 'Objevte', napoveda: 'Nepovinné.', skupiny: ['banner', 'video'] },
-    destinace: { popisek: 'Destinace', max: 24, priklad: 'Nový Zéland', povinne: true, napoveda: 'V obrázku se zobrazí velkými písmeny.', skupiny: ['banner', 'video', 'carousel'] },
+    destinace: { popisek: 'Destinace', max: 24, priklad: 'Nový Zéland', povinne: true, napoveda: 'V obrázku se zobrazí velkými písmeny.', skupiny: ['banner', 'video', 'carousel', 'videoFoto'] },
     podnadpis: { popisek: 'Podnadpis', max: 30, priklad: 'Jižní ostrov za 18 dní', napoveda: 'Nepovinné. Žlutě pod destinací na prvním slidu.', skupiny: ['carousel'] },
     argument:  { popisek: 'Hlavní argument', max: 45, priklad: 'Maximálně 5 klientů na jednoho průvodce', povinne: true, skupiny: ['banner', 'video'],
                  napoveda: 'Nejlepší je to, čím se právě tento zájezd liší. Návrhy použijte, jen když pro zájezd opravdu platí (ověřte na webu u zájezdu).',
@@ -61,7 +61,7 @@ window.NASTAVENI = {
     delka:     { popisek: 'Délka zájezdu', max: 12, priklad: '18 dní', napoveda: 'Nepovinné. Tečka mezi délkou a termínem se doplní sama.', skupiny: ['banner', 'video', 'carousel'] },
     termin:    { popisek: 'Termín', max: 24, priklad: '21. 2.–10. 3. 2027', povinne: true, skupiny: ['banner', 'video', 'carousel'] },
     typ:       { popisek: 'Typ zájezdu', max: 20, priklad: 'Poznávací zájezd', napoveda: 'Nepovinné. Bílý štítek dole na prvním slidu vedle štítku.', skupiny: ['carousel'] },
-    cena:      { popisek: 'Cena', max: 14, priklad: '144 900', povinne: true, napoveda: 'Stačí číslo, „Kč“ se doplní samo. Před cenu se doplní „Již za“.', skupiny: ['banner', 'video', 'zaver'] },
+    cena:      { popisek: 'Cena', max: 14, priklad: '144 900', napoveda: 'Nepovinné. Stačí číslo, „Kč“ se doplní samo. Před cenu se doplní „Již za“.', skupiny: ['banner', 'video', 'zaver'] },
     vCene:     { popisek: 'Co je v ceně (krátce)', max: 24, priklad: 'včetně letenky', napoveda: 'Nepovinné.', skupiny: ['banner', 'video', 'zaver'] },
     vyzva:     { popisek: 'Výzva na konci', max: 32, priklad: 'Program na poznani.cz', povinne: true, skupiny: ['video', 'zaver'],
                  napoveda: 'Vyberte návrh, nebo napište vlastní.',
@@ -140,7 +140,7 @@ window.NASTAVENI = {
       cena: { y: 944, pismo: 112, predpona: 48, maxSirka: 980 },
       vCene: { y: 1036, pismo: 54 },
       argument: { y: 1126, pismo: 34 },
-      vyzva: { y: 1262, pismo: 52 }
+      vyzva: { y: 1262, pismo: 46, vyska: 96 }   // bílé tlačítko s modrým textem
     }
   },
 

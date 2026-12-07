@@ -97,41 +97,98 @@
   .s-menou input { padding-right:44px; }
   button[aria-disabled="true"] { opacity:.5; }
   [hidden] { display:none !important; }
+  /* lišta nad náhledem a rozbalovací menu */
+  .lista-nahled { display:flex; gap:8px; width:100%; justify-content:space-between; align-items:center; }
+  .menu-obal { position:relative; }
+  .menu-tlacitko { font:inherit; display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border:1px solid var(--okraj); border-radius:999px; background:#fff; color:var(--tmava); cursor:pointer; }
+  .menu-tlacitko .menu-popisek { color:var(--sedy); font-size:.85rem; }
+  .menu-tlacitko.hlavni { background:var(--modra); border-color:var(--modra); color:#fff; font-weight:700; }
+  .menu { position:absolute; top:calc(100% + 6px); left:0; z-index:30; width:min(420px, calc(100vw - 24px)); background:#fff; border:1px solid var(--okraj); border-radius:12px; padding:14px; box-shadow:0 10px 30px rgba(0,30,60,.18); }
+  .menu.vpravo { left:auto; right:0; }
+  .platno-obal { position:relative; }
+  .play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:76px; height:76px; border-radius:50%; border:0; background:rgba(0,56,111,.85); color:#fff; font-size:30px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.3); padding-left:6px; }
+  .play.hraje { opacity:0; }
+  .play.hraje:hover, .play.hraje:focus-visible { opacity:.9; }
+  .obnoveno { background:#EAF2FB; border:1px solid #BFD5EE; border-radius:10px; padding:8px 12px; font-size:.9rem; margin:0 0 12px; }
+  .hlavicka-in { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .reset { font:inherit; font-size:.85rem; padding:6px 12px; border:1px solid rgba(255,255,255,.5); border-radius:999px; background:transparent; color:#fff; cursor:pointer; }
+  .reset:hover { background:rgba(255,255,255,.12); }
+  .spodni-lista { display:none; }
+  @media (min-width:900px) {
+    .mobil { display:none !important; }
+  }
+  @media (max-width:899px) {
+    .pc { display:none !important; }
+    .hlavicka-in { padding:8px 16px; } .hlavicka h1 { font-size:1rem; } .hlavicka p { display:none; }
+    .app { padding:0 12px 88px; gap:10px; }
+    .nahled { position:sticky; top:0; z-index:20; background:var(--pozadi); padding:8px 12px 6px; margin:0 -12px; box-shadow:0 6px 10px -8px rgba(0,30,60,.25); }
+    .platno-obal { padding:6px; }
+    canvas { max-height:40vh; }
+    body.pise canvas { max-height:30vh; }
+    .nahled .napoveda, .nahled .prepinac { font-size:.75rem; margin:0; }
+    .upozorneni li { font-size:.8rem; padding:6px 8px; }
+    body:not([data-panel="fotky"]) .panel[data-panel="fotky"],
+    body:not([data-panel="texty"]) .panel[data-panel="texty"],
+    body:not([data-panel="slidy"]) .panel[data-panel="slidy"],
+    body:not([data-panel="stahnout"]) .panel[data-panel="stahnout"] { display:none; }
+    .spodni-lista { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40; background:#fff; border-top:1px solid var(--okraj); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -4px 16px rgba(0,30,60,.08); }
+    .spodni-lista button { flex:1; font:inherit; font-size:.75rem; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 4px; border:0; background:none; color:var(--sedy); border-radius:10px; cursor:pointer; }
+    .spodni-lista button span { font-size:1.2rem; line-height:1; }
+    .spodni-lista button[aria-pressed="true"] { color:var(--tmava); background:#EAF2FB; font-weight:700; }
+    .paticka { padding-bottom:96px; }
+    input, textarea { scroll-margin-top:calc(40vh + 120px); scroll-margin-bottom:96px; }
+    .nahled .upozorneni { max-height:5.2em; overflow:auto; }
+  }
 </style>
 </head>
 <body>
 <header class="hlavicka">
   <div class="hlavicka-in">
-    <h1>Tvorba příspěvků</h1>
-    <p>CK Poznání · bannery, carousel a videa</p>
+    <div>
+      <h1>Tvorba příspěvků</h1>
+      <p>CK Poznání · bannery, carousel a videa</p>
+    </div>
+    <button type="button" class="reset" id="novyNavrh">Resetovat</button>
   </div>
 </header>
 
 <main class="app">
   <section class="nahled" aria-label="Náhled">
-    <div class="platno-obal"><canvas id="platno" width="1080" height="1080" role="img" aria-label="Náhled"></canvas></div>
-    <label class="rozsah" id="zoomObal">Přiblížení <input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
+    <div class="lista-nahled">
+      <div class="menu-obal">
+        <button type="button" class="menu-tlacitko" id="tlFormat" aria-expanded="false" aria-controls="menuFormat"><span class="menu-popisek">Formát</span> <strong id="nazevFormatu">Banner 1:1</strong> <span aria-hidden="true">▾</span></button>
+        <div class="menu" id="menuFormat" hidden>
+          <div id="formaty" role="group" aria-label="Formát"></div>
+          <p class="napoveda" id="popisFormatu"></p>
+        </div>
+      </div>
+      <div class="menu-obal pc">
+        <button type="button" class="menu-tlacitko hlavni" id="tlStahnout" aria-expanded="false" aria-controls="menuStahnout">Stáhnout <span aria-hidden="true">▾</span></button>
+        <div class="menu vpravo" id="menuStahnout" hidden></div>
+      </div>
+    </div>
+    <div class="platno-obal">
+      <canvas id="platno" width="1080" height="1080" role="img" aria-label="Náhled"></canvas>
+      <button type="button" class="play" id="prehrat" aria-label="Přehrát náhled videa" hidden><span aria-hidden="true">▶</span></button>
+    </div>
+    <label class="rozsah pc" id="zoomObal">Přiblížení <input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
     <p class="napoveda" id="napovedaTah">Po výběru fotky ji posunete tažením v náhledu.</p>
     <label class="prepinac" id="zonaObal" hidden><input type="checkbox" id="zona" checked> Ukázat místa, která překryje Instagram</label>
     <ul class="upozorneni" id="upozorneni" aria-live="polite"></ul>
   </section>
 
   <section class="ovladani">
-    <div class="karta">
-      <h2>1. Formát</h2>
-      <div id="formaty" role="group" aria-label="Formát"></div>
-      <p class="napoveda" id="popisFormatu"></p>
-    </div>
+    <p class="obnoveno" id="obnoveno" hidden></p>
 
-    <div class="karta">
-      <h2>2. Fotky</h2>
+    <div class="karta panel" data-panel="fotky">
+      <h2>Fotky</h2>
       <label class="tlacitko sekundarni soubor">Přidat fotky<input type="file" id="fotka" accept="image/*" multiple></label>
       <div class="fotky" id="fotky"></div>
-      <p class="napoveda" id="napovedaFotky">Obrázek se vytvoří z vybrané fotky. Video potřebuje 4 fotky a použije je v tomto pořadí.</p>
+      <p class="napoveda" id="napovedaFotky"></p>
       <p class="napoveda">Pořadí změníte přetažením fotky (na telefonu ji podržte a táhněte). Výřez se nastavuje pro každou fotku a formát zvlášť. Používejte vlastní fotky ze zájezdu a jen místa a situace, které zájezd opravdu nabízí.</p>
     </div>
 
-    <div class="karta" id="kartaCarousel" hidden>
+    <div class="karta panel" data-panel="slidy" id="kartaCarousel" hidden>
       <h2>Slidy carouselu</h2>
       <div role="radiogroup" aria-label="Druh carouselu">
         <label class="zaskrt"><input type="radio" name="carRezim" value="zaver" checked> <span>Propagace zájezdu se závěrečným slidem (cena a výzva)</span></label>
@@ -142,40 +199,39 @@
       <div id="slideEditor"></div>
     </div>
 
-    <div class="karta" id="kartaTexty">
-      <h2>3. Texty</h2>
+    <div class="karta panel" data-panel="texty" id="kartaTexty">
+      <h2>Texty</h2>
       <p class="legenda"><span class="povinne">*</span> povinné pole</p>
       <div id="pole"></div>
     </div>
 
-    <div class="karta" id="kartaObrazek">
-      <h2>4. Hotovo</h2>
-      <div class="akce">
-        <button type="button" class="tlacitko" id="stahnout">Stáhnout obrázek</button>
-        <button type="button" class="tlacitko sekundarni" id="sdilet" hidden>Sdílet</button>
+    <div class="karta panel mobil" data-panel="stahnout" id="kartaStahnout">
+      <h2>Stáhnout</h2>
+      <div id="stahovani">
+        <div id="akceObrazek">
+          <div class="akce">
+            <button type="button" class="tlacitko" id="stahnout">Stáhnout obrázek</button>
+            <button type="button" class="tlacitko sekundarni" id="sdilet" hidden>Sdílet</button>
+          </div>
+          <div class="akce">
+            <button type="button" class="tlacitko sekundarni" id="stahnoutVse">Stáhnout všechny 3 formáty</button>
+            <button type="button" class="tlacitko sekundarni" id="sdiletVse" hidden>Sdílet všechny 3 formáty</button>
+          </div>
+          <p class="zprava" id="zprava" aria-live="polite"></p>
+        </div>
+        <div id="akceVideo" hidden>
+          <div class="akce">
+            <button type="button" class="tlacitko" id="stahnoutVideo">Vytvořit a stáhnout video</button>
+            <button type="button" class="tlacitko sekundarni" id="sdiletVideo" hidden>Vytvořit a sdílet video</button>
+          </div>
+          <progress id="prubeh" max="1" value="0" hidden></progress>
+          <p class="zprava" id="zpravaVideo" aria-live="polite"></p>
+          <p class="napoveda">Video je bez zvuku, hudbu přidáte až při zveřejnění na Instagramu nebo Facebooku.</p>
+        </div>
       </div>
-      <div class="akce">
-        <button type="button" class="tlacitko sekundarni" id="stahnoutVse">Stáhnout všechny 3 formáty</button>
-        <button type="button" class="tlacitko sekundarni" id="sdiletVse" hidden>Sdílet všechny 3 formáty</button>
-      </div>
-      <p class="zprava" id="zprava" aria-live="polite"></p>
     </div>
 
-    <div class="karta" id="kartaVideo" hidden>
-      <h2>4. Hotovo</h2>
-      <div class="akce">
-        <button type="button" class="tlacitko sekundarni" id="prehrat">Přehrát náhled</button>
-      </div>
-      <div class="akce">
-        <button type="button" class="tlacitko" id="stahnoutVideo">Vytvořit a stáhnout video</button>
-        <button type="button" class="tlacitko sekundarni" id="sdiletVideo" hidden>Vytvořit a sdílet video</button>
-      </div>
-      <progress id="prubeh" max="1" value="0" hidden></progress>
-      <p class="zprava" id="zpravaVideo" aria-live="polite"></p>
-      <p class="napoveda">Video je bez zvuku, hudbu přidáte až při zveřejnění na Instagramu nebo Facebooku.</p>
-    </div>
-
-    <div class="karta">
+    <div class="karta panel" data-panel="stahnout">
       <h2>Popisek k příspěvku</h2>
       <p class="napoveda">Zkopírujte zadání a vložte ho do chatu s AI (např. ChatGPT nebo Gemini). AI napíše popisek pro Facebook a Instagram. Fotky s lidmi do AI nevkládejte.</p>
       <label class="pole"><span class="pole-hlavicka"><span>Odkaz na zájezd<span class="povinne" id="hv-odkaz" aria-hidden="true">*</span></span></span><input type="url" id="odkaz" maxlength="300" placeholder="https://www.poznani.cz/…"><span class="napoveda" id="napovedaOdkaz">AI z odkazu vezme program zájezdu.</span></label>
@@ -183,8 +239,17 @@
       <p class="zprava" id="zpravaPrompt" aria-live="polite"></p>
       <details><summary>Zobrazit zadání</summary><textarea id="prompt" readonly rows="14"></textarea></details>
     </div>
+
   </section>
 </main>
+
+<nav class="spodni-lista" aria-label="Sekce">
+  <button type="button" data-panel="fotky" aria-pressed="true"><span aria-hidden="true">🖼</span>Fotky</button>
+  <button type="button" data-panel="texty" aria-pressed="false"><span aria-hidden="true">✎</span>Texty</button>
+  <button type="button" data-panel="slidy" aria-pressed="false" id="tabSlidy" hidden><span aria-hidden="true">▤</span>Slidy</button>
+  <button type="button" data-panel="stahnout" aria-pressed="false"><span aria-hidden="true">⤓</span>Stáhnout</button>
+</nav>
+
 
 <footer class="paticka" id="paticka"></footer>
 
@@ -647,6 +712,18 @@
     if (ar) L.prvky.argument = { ...naRadek(c, ar.t, 500, P.text, Z.argument.pismo, 24, 980), ukazka: ar.ukazka };
     const vy = hodnota('vyzva', nahled);
     if (vy) L.prvky.vyzva = { ...naRadek(c, vy.t, 700, P.nadpis, Z.vyzva.pismo, 28, 980 - Z.vyzva.vyska * 1.1), ukazka: vy.ukazka };
+    // Skládání odshora: místo chybějícího údaje se posune nahoru ten další (i když popis má jen 1 řádek)
+    const PORADI = ['destinace', 'popis', 'termin', 'cena', 'vCene', 'argument', 'vyzva'];
+    L.y = {}; let posun = 0, predY = Z.logo.y + Z.logo.h / 2;
+    for (const k of PORADI) {
+      if (!L.prvky[k]) posun += Z[k].y - predY;
+      else {
+        L.y[k] = Z[k].y - posun;
+        if (k === 'popis' && L.prvky.popis.radky.length < 2) posun += Z.popis.radek;
+      }
+      predY = Z[k].y;
+    }
+    if (L.prvky.termin) L.prvky.termin.y = L.y.termin - L.prvky.termin.h / 2;
     return L;
   }
   function kresliZaver(c, L, alfa, anim) {
@@ -659,8 +736,8 @@
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.restore(); c.save();
     let A = anim('logo'); sAnimaci(c, A.a, A.dy, false, () => kresliLogo(c, Z.logo, 'stred'));
-    if (p.destinace) { A = anim('destinace'); sAnimaci(c, A.a, A.dy, p.destinace.ukazka, () => textNaStred(c, p.destinace.t, W / 2, Z.destinace.y, font(800, p.destinace.s, P.nadpis), barva('zluta'))); }
-    if (p.popis) { A = anim('popis'); sAnimaci(c, A.a, A.dy, p.popis.ukazka, () => p.popis.radky.forEach((r, i) => textNaStred(c, r, W / 2, Z.popis.y + i * Z.popis.radek, font(700, p.popis.s, P.text), barva('bila')))); }
+    if (p.destinace) { A = anim('destinace'); sAnimaci(c, A.a, A.dy, p.destinace.ukazka, () => textNaStred(c, p.destinace.t, W / 2, L.y.destinace, font(800, p.destinace.s, P.nadpis), barva('zluta'))); }
+    if (p.popis) { A = anim('popis'); sAnimaci(c, A.a, A.dy, p.popis.ukazka, () => p.popis.radky.forEach((r, i) => textNaStred(c, r, W / 2, L.y.popis + i * Z.popis.radek, font(700, p.popis.s, P.text), barva('bila')))); }
     if (p.termin) {
       const s = p.termin; A = anim('termin');
       sAnimaci(c, A.a, A.dy, s.ukazka, () => {
@@ -673,22 +750,22 @@
       sAnimaci(c, A.a, A.dy, s.ukazka, () => {
         c.font = font(700, s.sp, P.nadpis); const w1 = c.measureText(s.pred).width;
         c.font = font(800, s.s, P.nadpis); const w2 = c.measureText(s.t).width;
-        const x0 = W / 2 - (w1 + w2) / 2, zaklad = Z.cena.y + vyskaVersalek(c, font(800, s.s, P.nadpis)) / 2;
+        const x0 = W / 2 - (w1 + w2) / 2, zaklad = L.y.cena + vyskaVersalek(c, font(800, s.s, P.nadpis)) / 2;
         c.fillStyle = barva('bila'); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
         c.font = font(700, s.sp, P.nadpis); c.fillText(s.pred, x0, zaklad);
         c.font = font(800, s.s, P.nadpis); c.fillText(s.t, x0 + w1, zaklad);
       });
     }
-    if (p.vCene) { A = anim('vCene'); sAnimaci(c, A.a, A.dy, p.vCene.ukazka, () => textNaStred(c, p.vCene.t, W / 2, Z.vCene.y, font(700, p.vCene.s, P.nadpis), barva('bila'))); }
-    if (p.argument) { A = anim('argument'); sAnimaci(c, A.a, A.dy, p.argument.ukazka, () => textNaStred(c, p.argument.t, W / 2, Z.argument.y, font(500, p.argument.s, P.text), barva('sedaSvetla'))); }
+    if (p.vCene) { A = anim('vCene'); sAnimaci(c, A.a, A.dy, p.vCene.ukazka, () => textNaStred(c, p.vCene.t, W / 2, L.y.vCene, font(700, p.vCene.s, P.nadpis), barva('bila'))); }
+    if (p.argument) { A = anim('argument'); sAnimaci(c, A.a, A.dy, p.argument.ukazka, () => textNaStred(c, p.argument.t, W / 2, L.y.argument, font(500, p.argument.s, P.text), barva('sedaSvetla'))); }
     if (p.vyzva) {
       // výzva jako bílé tlačítko s tmavě modrým textem
       A = anim('vyzva');
       sAnimaci(c, A.a, A.dy, p.vyzva.ukazka, () => {
         const f = font(700, p.vyzva.s, P.nadpis); c.font = f;
         const h = Z.vyzva.vyska, w = c.measureText(p.vyzva.t).width + h * 1.1;
-        c.fillStyle = barva('bila'); zaoblenyObdelnik(c, W / 2 - w / 2, Z.vyzva.y - h / 2, w, h, h / 2); c.fill();
-        textNaStred(c, p.vyzva.t, W / 2, Z.vyzva.y, f, barva('modraTmava'));
+        c.fillStyle = barva('bila'); zaoblenyObdelnik(c, W / 2 - w / 2, L.y.vyzva - h / 2, w, h, h / 2); c.fill();
+        textNaStred(c, p.vyzva.t, W / 2, L.y.vyzva, f, barva('modraTmava'));
       });
     }
     c.restore();
@@ -773,6 +850,7 @@
   let naplanovano = false;
   function naplanuj() {
     stav.verze++;
+    naplanujUlozeni();
     if (naplanovano) return;
     naplanovano = true;
     requestAnimationFrame(() => { naplanovano = false; if (!stav.prehrava) prekresli(); });
@@ -816,6 +894,7 @@
     zastavPrehravani();
     stav.format = k;
     const F = rozmer(k);
+    zavriMenu();
     $('popisFormatu').textContent = jeStory()
       ? `Video na Story ${F.sirka} × ${F.vyska} px, 4 fotky, ${(4 * V.fotka + V.zaver).toFixed(1).replace('.', ',')} s. Fotky se střídají s texty, na konci je závěrečná karta.`
       : k === 'videoFoto' ? `Video ${F.sirka} × ${F.vyska} px z ${VF.minFotek}–${VF.maxFotek} fotek (${V.fotka.toString().replace('.', ',')} s na fotku), jen s malým logem.`
@@ -823,7 +902,10 @@
       : `${F.popis} · ${F.sirka} × ${F.vyska} px`;
     const Z = F.bezpecnaZona || {};
     $('zonaObal').hidden = !(Z.nahore || Z.dole);
-    $('kartaObrazek').hidden = jeVideo(); $('kartaVideo').hidden = !jeVideo();
+    $('akceObrazek').hidden = jeVideo(); $('akceVideo').hidden = !jeVideo(); $('prehrat').hidden = !jeVideo();
+    $('nazevFormatu').textContent = nazevFormatu(k);
+    $('tabSlidy').hidden = !jeCarousel();
+    if (!jeCarousel() && document.body.dataset.panel === 'slidy') prepniPanel('fotky');
     $('kartaCarousel').hidden = !jeCarousel(); $('kartaTexty').hidden = false;
     $('napovedaFotky').textContent = jeCarousel() ? 'Každá fotka je jeden slide carouselu, v tomto pořadí.'
       : jeStory() ? 'Video potřebuje 4 fotky a použije je v tomto pořadí.'
@@ -881,7 +963,7 @@
     }
   }
   for (const r of document.querySelectorAll('input[name="carRezim"]')) r.addEventListener('change', () => {
-    stav.car.zaver = r.value === 'zaver'; stav.car.pruvodce = r.value === 'pruvodce'; aktualizujPole(); naplanuj();
+    stav.car.pruvodce = false; stav.car.zaver = r.value === 'zaver'; stav.car.pruvodce = r.value === 'pruvodce'; aktualizujPole(); naplanuj();
   });
   function synchronizujZoom() {
     const f = stav.fotky[stav.vybrana];
@@ -948,11 +1030,14 @@
     const soubory = [...(e.target.files || [])];
     e.target.value = '';
     let chyby = 0;
-    for (const s of soubory) { const f = await nactiFotku(s); if (f) stav.fotky.push(f); else chyby++; }
+    for (const s of soubory) {
+      const f = await nactiFotku(s);
+      if (f) { stav.fotky.push(f); naBlob(f.cv).then(b => { f.blob = b; naplanujUlozeni(); }); } else chyby++;
+    }
     if (chyby) zprava(`${chyby} fotku se nepodařilo otevřít. Zkuste JPG nebo PNG.`, true); else zprava('');
     if (stav.vybrana >= stav.fotky.length) stav.vybrana = 0;
     vykresliFotky(); synchronizujZoom();
-    $('napovedaTah').textContent = 'Fotku posunete tažením v náhledu, přiblížíte dvěma prsty nebo posuvníkem.';
+    $('napovedaTah').textContent = matchMedia('(min-width:900px)').matches ? 'Fotku posunete tažením v náhledu, přiblížíte kolečkem myši nebo posuvníkem.' : 'Fotku posunete tažením, přiblížíte dvěma prsty.';
     naplanuj();
   });
   function vykresliFotky() {
@@ -1134,12 +1219,13 @@
   // ---------- video ----------
   function zastavPrehravani() {
     if (stav.prehrava) cancelAnimationFrame(stav.prehrava);
-    stav.prehrava = 0; $('prehrat').textContent = 'Přehrát náhled';
+    stav.prehrava = 0; $('prehrat').classList.remove('hraje'); $('prehrat').setAttribute('aria-label', 'Přehrát náhled videa');
+    $('prehrat').innerHTML = '<span aria-hidden="true">▶</span>';
   }
   $('prehrat').addEventListener('click', () => {
     if (stav.prehrava) { zastavPrehravani(); naplanuj(); return; }
     const kresli = kresliciFunkce(ctx, true), T = delkaVidea(), start = performance.now();
-    $('prehrat').textContent = 'Zastavit';
+    $('prehrat').classList.add('hraje'); $('prehrat').setAttribute('aria-label', 'Zastavit náhled'); $('prehrat').innerHTML = '<span aria-hidden="true">❚❚</span>';
     const krok = () => {
       const t = (performance.now() - start) / 1000;
       if (t > T) { zastavPrehravani(); naplanuj(); return; }
@@ -1312,6 +1398,110 @@
     }
   });
 
+  // ---------- rozložení: menu, záložky na mobilu ----------
+  function nazevFormatu(k) {
+    if (OBR.includes(k)) return 'Banner ' + N.formaty[k].nazev;
+    if (CAR.includes(k)) return 'Carousel ' + C.formaty[k].nazev;
+    return k === 'video' ? 'Video na Story' : 'Video z fotek';
+  }
+  const MENU = [['tlFormat', 'menuFormat'], ['tlStahnout', 'menuStahnout']];
+  function zavriMenu(krome) {
+    for (const [t, m] of MENU) if (m !== krome) { $(m).hidden = true; $(t).setAttribute('aria-expanded', 'false'); }
+  }
+  for (const [t, m] of MENU) $(t).addEventListener('click', e => {
+    e.stopPropagation(); const otevrit = $(m).hidden; zavriMenu(m);
+    $(m).hidden = !otevrit; $(t).setAttribute('aria-expanded', String(otevrit));
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.menu-obal')) zavriMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') zavriMenu(); });
+  // Na počítači je stahování v menu nad náhledem, na mobilu v záložce Stáhnout
+  const pc = matchMedia('(min-width:900px)');
+  const umistiStahovani = () => (pc.matches ? $('menuStahnout') : $('kartaStahnout')).appendChild($('stahovani'));
+  pc.addEventListener('change', umistiStahovani); umistiStahovani();
+  function prepniPanel(p) {
+    document.body.dataset.panel = p;
+    for (const b of document.querySelectorAll('.spodni-lista button')) b.setAttribute('aria-pressed', String(b.dataset.panel === p));
+    if (!pc.matches) window.scrollTo({ top: 0 });
+  }
+  for (const b of document.querySelectorAll('.spodni-lista button')) b.addEventListener('click', () => prepniPanel(b.dataset.panel));
+  prepniPanel('fotky');
+  // Při psaní na mobilu se náhled zmenší (klávesnice zabere místo)
+  document.addEventListener('focusin', e => { if (e.target.matches('input[type=text], input[type=url], textarea')) document.body.classList.add('pise'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input[type=text], input[type=url], textarea')) document.body.classList.remove('pise'); }, 50));
+
+  // ---------- ukládání rozpracovaného návrhu do zařízení (IndexedDB) ----------
+  const DB = { jmeno: 'ck-prispevky', sklad: 'navrh', klic: 'aktualni' };
+  function otevriDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB.jmeno, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(DB.sklad);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function dbOperace(rezim, fn) {
+    const db = await otevriDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(DB.sklad, rezim), st = tx.objectStore(DB.sklad), r = fn(st);
+      tx.oncomplete = () => { db.close(); res(r && r.result); }; tx.onerror = () => { db.close(); rej(tx.error); };
+    });
+  }
+  const naBlob = cv => new Promise(res => cv.toBlob(res, 'image/jpeg', 0.9));
+  let ukladaniCasovac = null, obnovuji = true;
+  function naplanujUlozeni() {
+    if (obnovuji) return;
+    clearTimeout(ukladaniCasovac); ukladaniCasovac = setTimeout(uloz, 600);
+  }
+  async function uloz() {
+    clearTimeout(ukladaniCasovac);
+    try {
+      for (const f of stav.fotky) if (!f.blob) f.blob = await naBlob(f.cv);
+      const data = {
+        verze: 1, ulozeno: Date.now(), format: stav.format, texty: { ...stav.texty }, odkaz: $('odkaz').value,
+        car: { ...stav.car }, vybrana: stav.vybrana,
+        fotky: stav.fotky.map(f => ({ blob: f.blob, vyrez: f.vyrez, slide: f.slide }))
+      };
+      await dbOperace('readwrite', st => st.put(data, DB.klic));
+    } catch (e) { console.warn('Návrh se nepodařilo uložit', e); }
+  }
+  async function obnov() {
+    try {
+      const d = await dbOperace('readonly', st => st.get(DB.klic));
+      if (!d || d.verze !== 1) return;
+      const neprazdny = (d.fotky && d.fotky.length) || Object.values(d.texty || {}).some(v => (v || '').trim());
+      for (const [k, v] of Object.entries(d.texty || {})) {
+        const inp = $('txt-' + k); if (!inp) continue;
+        inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      $('odkaz').value = d.odkaz || '';
+      if (d.car) {
+        stav.car = { zaver: !!d.car.zaver, pruvodce: !!d.car.pruvodce };
+        const r = stav.car.pruvodce ? 'pruvodce' : stav.car.zaver ? 'zaver' : 'bezZaveru';
+        document.querySelector(`input[name="carRezim"][value="${r}"]`).checked = true;
+      }
+      for (const z of d.fotky || []) {
+        const f = await nactiFotku(z.blob); if (!f) continue;
+        f.blob = z.blob; f.vyrez = { ...vychoziVyrez(), ...z.vyrez }; f.slide = { ...f.slide, ...z.slide };
+        stav.fotky.push(f);
+      }
+      stav.vybrana = Math.min(d.vybrana || 0, Math.max(0, stav.fotky.length - 1));
+      if (d.format && rozmer(d.format)) { stav.format = d.format; for (const x of tlacitkaF) x.setAttribute('aria-pressed', String(x.dataset.klic === d.format)); }
+      vykresliFotky();
+      const kdy = new Date(d.ulozeno).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+      $('obnoveno').textContent = `Pokračujete v rozpracovaném návrhu (uloženo ${kdy}). Nový začnete tlačítkem Resetovat nahoře.`;
+      $('obnoveno').hidden = !neprazdny;
+    } catch (e) { console.warn('Návrh se nepodařilo obnovit', e); }
+  }
+  $('novyNavrh').addEventListener('click', async () => {
+    if (!confirm('Resetovat návrh? Smažou se všechny fotky a texty.')) return;
+    try { await dbOperace('readwrite', st => st.delete(DB.klic)); } catch {}
+    obnovuji = true; location.reload();
+  });
+  $('odkaz').addEventListener('input', naplanujUlozeni);
+  // při odchodu ze stránky nebo přepnutí aplikace uložit hned
+  const ulozHned = () => { if (!obnovuji && ukladaniCasovac) uloz(); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ulozHned(); });
+  window.addEventListener('pagehide', ulozHned);
+
   // ---------- start ----------
   $('paticka').textContent = `Verze ${N.verze} · Logo, barvy, písma a rozvržení nastavuje správce v souboru config.js · Písma Poppins, Baloo 2 a Hurricane (SIL Open Font License 1.1), knihovna mp4-muxer (MIT) · Fotky se zpracovávají jen ve vašem prohlížeči, nikam se neodesílají.`;
   function nactiLogo() {
@@ -1328,7 +1518,10 @@
     ...[600, 700, 800].map(w => document.fonts.load(`${w} 60px "${P.nadpis}"`, vzorek)),
     ...[500, 600, 700].map(w => document.fonts.load(`${w} 40px "${P.text}"`, vzorek)),
     document.fonts.load(`400 80px "${P.rucni}"`, vzorek)
-  ]).catch(() => {}).finally(() => { nastavFormat(stav.format); nactiLogo(); });
+  ]).catch(() => {}).finally(async () => {
+    await obnov(); obnovuji = false;
+    nastavFormat(stav.format); synchronizujZoom(); nactiLogo();
+  });
   window.ckApka = { stav, vyrobObrazek, vyrobVideo, vykresliSnimek, rozlozBanner, rozlozZaver, vykresliEditorSlidu, naplanuj }; // pro testování
 })();
 </script>

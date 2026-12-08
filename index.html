@@ -499,7 +499,7 @@
     if (p.stitek) {
       const s = p.stitek; A = anim('stitek');
       sAnimaci(c, A.a, A.dy, s.ukazka, () => {
-        c.fillStyle = barva('zlutaStitek'); zaoblenyObdelnik(c, s.x, s.y, s.w, s.h, s.h / 2); c.fill();
+        c.fillStyle = barva('zluta'); zaoblenyObdelnik(c, s.x, s.y, s.w, s.h, s.h / 2); c.fill();
         textNaStred(c, s.t, s.x + s.padX, s.y + s.h / 2, font(600, s.s, P.text), barva('modraTmava'), 'left');
       });
     }
@@ -525,17 +525,17 @@
     }
     if (p.argument) {
       A = anim('argument');
-      sAnimaci(c, A.a, A.dy, p.argument.ukazka, () => textNaStred(c, p.argument.t, W / 2, R.argument.y, font(600, p.argument.s, P.nadpis), barva('textTmavy')));
+      sAnimaci(c, A.a, A.dy, p.argument.ukazka, () => textNaStred(c, p.argument.t, W / 2, R.argument.y, font(600, p.argument.s, P.nadpis), barva('modra')));
     }
     if (p.popis) {
       A = anim('popis');
-      sAnimaci(c, A.a, A.dy, p.popis.ukazka, () => p.popis.radky.forEach((r, i) => textNaStred(c, r, W / 2, R.popis.y + i * R.popis.radek, font(700, p.popis.s, P.text), barva('textTmavy'))));
+      sAnimaci(c, A.a, A.dy, p.popis.ukazka, () => p.popis.radky.forEach((r, i) => textNaStred(c, r, W / 2, R.popis.y + i * R.popis.radek, font(700, p.popis.s, P.text), barva('modra'))));
     }
     if (p.termin) {
       const s = p.termin; A = anim('termin');
       sAnimaci(c, A.a, A.dy, s.ukazka, () => {
-        c.fillStyle = barva('zlutaStitek'); zaoblenyObdelnik(c, s.x, s.y, s.w, s.h, s.h / 2); c.fill();
-        textNaStred(c, s.t, W / 2, s.y + s.h / 2, font(s.vaha, s.s, P.text), barva('textTmavy'));
+        c.fillStyle = barva('zluta'); zaoblenyObdelnik(c, s.x, s.y, s.w, s.h, s.h / 2); c.fill();
+        textNaStred(c, s.t, W / 2, s.y + s.h / 2, font(s.vaha, s.s, P.text), barva('modra'));
       });
     }
     if (p.cena) {
@@ -602,7 +602,7 @@
     if (druh === 'uvod') {
       const U = L.uvod;
       const te = terminText(nahled);
-      if (te) vrstva(te.ukazka, () => pilulka(c, velka(te.t), ok - 8, U.termin.y, U.termin.vyska, U.termin.pismo, 800, P.nadpis, 'zlutaStitek', 'modraTmava', 0, false));
+      if (te) vrstva(te.ukazka, () => pilulka(c, velka(te.t), ok - 8, U.termin.y, U.termin.vyska, U.termin.pismo, 800, P.nadpis, 'zluta', 'modraTmava', 0, false));
       let y = U.nadpis.y;
       const de = hodnota('destinace', nahled);
       if (de) {
@@ -644,7 +644,7 @@
     const casti = realne.length ? realne : [de, mi].filter(Boolean).map(h => h.t);
     if (casti.length) {
       const t = velka(casti.join(' · '));
-      vrstva(realne.length ? false : 'nepovinne', () => pilulka(c, t, ok - 8, L.misto.y, L.misto.vyska, L.misto.pismo, 800, P.nadpis, 'zlutaStitek', 'modraTmava', L.misto.prostrkani, false));
+      vrstva(realne.length ? false : 'nepovinne', () => pilulka(c, t, ok - 8, L.misto.y, L.misto.vyska, L.misto.pismo, 800, P.nadpis, 'zluta', 'modraTmava', L.misto.prostrkani, false));
     }
     const na = hodnotaSlidu(foto, 'nadpis', nahled, 'povinne');
     const po = hodnotaSlidu(foto, 'popis', nahled, 'nepovinne');
@@ -676,7 +676,7 @@
     if (st) { const y0 = y + L.stitek.mezera + L.stitek.vyska / 2; vrstva(st.ukazka, () => pilulka(c, st.t, ok, y0, L.stitek.vyska, L.stitek.pismo, 700, P.nadpis, 'bila', 'modraTmava', 0, true)); }
     if (druh === 'zaver') {
       let yb = H - L.doleOkraj;
-      if (vy) { const yv = yb - Z.vyzva.vyska / 2; vrstva(vy.ukazka, () => pilulka(c, vy.t, ok - 8, yv, Z.vyzva.vyska, Z.vyzva.pismo, 700, P.nadpis, 'bila', 'modraTmava', 0, true)); yb -= Z.vyzva.vyska + Z.mezera; }
+      if (vy) { const yv = yb - Z.vyzva.vyska / 2; vrstva(vy.ukazka, () => pilulka(c, vy.t, ok - 8, yv, Z.vyzva.vyska, Z.vyzva.pismo, 700, P.nadpis, 'bila', 'modraSvetla', 0, true)); yb -= Z.vyzva.vyska + Z.mezera; }
       if (ce) {
         const m = naRadek(c, ce.t, 700, P.nadpis, Z.cena.pismo, 24, W - 2 * ok);
         c.font = font(700, m.s, P.nadpis); const cap = c.measureText('H').actualBoundingBoxAscent;
@@ -741,8 +741,8 @@
     if (p.termin) {
       const s = p.termin; A = anim('termin');
       sAnimaci(c, A.a, A.dy, s.ukazka, () => {
-        c.fillStyle = barva('zlutaStitek'); zaoblenyObdelnik(c, s.x, s.y, s.w, s.h, s.h / 2); c.fill();
-        textNaStred(c, s.t, W / 2, s.y + s.h / 2, font(s.vaha, s.s, P.text), barva('textTmavy'));
+        c.fillStyle = barva('zluta'); zaoblenyObdelnik(c, s.x, s.y, s.w, s.h, s.h / 2); c.fill();
+        textNaStred(c, s.t, W / 2, s.y + s.h / 2, font(s.vaha, s.s, P.text), barva('modra'));
       });
     }
     if (p.cena) {
@@ -765,7 +765,7 @@
         const f = font(700, p.vyzva.s, P.nadpis); c.font = f;
         const h = Z.vyzva.vyska, w = c.measureText(p.vyzva.t).width + h * 1.1;
         c.fillStyle = barva('bila'); zaoblenyObdelnik(c, W / 2 - w / 2, L.y.vyzva - h / 2, w, h, h / 2); c.fill();
-        textNaStred(c, p.vyzva.t, W / 2, L.y.vyzva, f, barva('modraTmava'));
+        textNaStred(c, p.vyzva.t, W / 2, L.y.vyzva, f, barva('modraSvetla'));
       });
     }
     c.restore();

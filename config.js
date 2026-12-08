@@ -9,16 +9,18 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.6.1 – 7. 12. 2026',
+  verze: '0.6.2 – 8. 12. 2026',
 
   barvy: {
-    modraTmava: '#00386F',   // nadpis (web CK)
-    textTmavy: '#102854',    // menší texty
-    zluta: '#FADB32',        // ručně psané slovo, destinace v závěru videa (Facebook CK)
-    zlutaStitek: '#FFDE59',  // žluté štítky
+    // Značkové barvy CK (stejné jako v manuálu, část C): modré z webu CK, žlutá z Facebooku CK
+    modraTmava: '#00386F',   // nadpisy, text ve štítcích, stíny nadpisů
+    modra: '#004080',        // menší texty v banneru (argument, popis)
+    modraSvetla: '#0054A6',  // text výzvy v bílém tlačítku
+    zluta: '#FADB32',        // žluté nadpisy, ručně psané slovo, žluté štítky
+    // neutrální barvy (nejsou značkové)
     bila: '#FFFFFF',
-    noc: '#000516',          // pozadí závěru videa
-    sedaSvetla: '#C9D2E3'    // méně důležitý text v závěru videa
+    noc: '#000516',          // pozadí závěrečné karty videa
+    sedaSvetla: '#C9D2E3'    // méně důležitý text na závěrečné kartě
   },
 
   pisma: {

@@ -507,8 +507,9 @@
       A = anim('destinace');
       sAnimaci(c, A.a, A.dy, p.destinace.ukazka, () => {
         const f = font(800, p.destinace.s, P.nadpis), S = P.nadpisStin, k = p.destinace.s / 100;
-        if (S) textNaStred(c, p.destinace.t, W / 2 + S.x * k, R.destinace.y + S.y * k, f, barva(S.barva));
-        textNaStred(c, p.destinace.t, W / 2, R.destinace.y, f, barva(P.nadpisBarva || 'modraTmava'));
+        sStinem(c, S, p.destinace.s, 0, 0,
+          (dx, dy) => textNaStred(c, p.destinace.t, W / 2 + dx, R.destinace.y + dy, f, c.fillStyle),
+          () => textNaStred(c, p.destinace.t, W / 2, R.destinace.y, f, barva(P.nadpisBarva || 'modraTmava')));
       });
     }
     if (p.uvod) {
@@ -548,13 +549,27 @@
     }
   }
 
+  // Stín textu. S rozmazáním = jemný měkký stín (canvas shadow), bez něj = tvrdý posunutý stín (kopie textu).
+  // Hodnoty posunu a rozmazání jsou na 100 px písma. kresliStin(dx, dy) kreslí kopii pro tvrdý stín, kresli() samotný text.
+  function hexNaRgba(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+  function sStinem(c, S, s, x, y, kresliStin, kresli) {
+    if (!S) return kresli();
+    const k = s / 100;
+    if (S.rozmazani != null) {
+      c.save();
+      c.shadowColor = hexNaRgba(barva(S.barva), S.pruhlednost == null ? 0.5 : S.pruhlednost);
+      c.shadowBlur = S.rozmazani * k; c.shadowOffsetX = (S.x || 0) * k; c.shadowOffsetY = (S.y || 0) * k;
+      kresli(); c.restore(); return;
+    }
+    c.fillStyle = barva(S.barva); kresliStin(S.x * k, S.y * k); kresli();
+  }
+
   // ---------- carousel ----------
   // Text zarovnaný vlevo; yTop = horní hrana velkých písmen. Vrací výšku velkých písmen.
   function textVlevo(c, t, x, yTop, f, b, stin, s) {
     c.font = f; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     const cap = c.measureText('H').actualBoundingBoxAscent;
-    if (stin) { c.fillStyle = barva(stin.barva); c.fillText(t, x + stin.x * s / 100, yTop + cap + stin.y * s / 100); }
-    c.fillStyle = b; c.fillText(t, x, yTop + cap);
+    sStinem(c, stin, s, x, yTop + cap, (dx, dy) => c.fillText(t, x + dx, yTop + cap + dy), () => { c.fillStyle = b; c.fillText(t, x, yTop + cap); });
     return cap;
   }
   function sirkaProstrkana(c, t, f, sp) { c.font = f; let w = 0; for (const z of t) w += c.measureText(z).width + sp; return Math.max(0, w - sp); }

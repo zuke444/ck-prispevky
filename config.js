@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.6.2 – 8. 12. 2026',
+  verze: '0.6.3 – 9. 12. 2026',
 
   barvy: {
     // Značkové barvy CK (stejné jako v manuálu, část C): modré z webu CK, žlutá z Facebooku CK
@@ -33,7 +33,7 @@ window.NASTAVENI = {
     rucniStinRozmazani: 6,
     rucniObrys: null,             // obrys ručního slova, např. 'modraTmava' (null = bez obrysu)
     nadpisBarva: 'zluta',         // barva destinace v banneru
-    nadpisStin: { barva: 'modraTmava', x: 5, y: 5 }  // tvrdý stín destinace jako v carouselu (null = bez stínu); posun je na 100 px písma
+    nadpisStin: { barva: 'modraTmava', pruhlednost: 0.7, rozmazani: 4, x: 1, y: 2 }  // jemný stín destinace (null = bez stínu); posun a rozmazání na 100 px písma; bez „rozmazani“ = tvrdý stín
   },
 
   logo: {
@@ -160,7 +160,7 @@ window.NASTAVENI = {
       nadpis: { pismo: 90, min: 54, radek: 88, maxSirka: 900, radku: 2 },
       popis: { pismo: 36, min: 28, radek: 52, maxSirka: 780, radku: 3, mezera: 34 },
       stitek: { pismo: 26, vyska: 60, mezera: 24 },     // bílý štítek pod popisem
-      stin: { barva: 'modraTmava', x: 5, y: 5 },        // tvrdý stín nadpisu (posun na 100 px písma)
+      stin: { barva: 'modraTmava', pruhlednost: 0.7, rozmazani: 4, x: 1, y: 2 },  // jemný stín žlutého nadpisu (na 100 px písma)
       stinPopis: { barva: 'modraTmava', x: 7, y: 7 },   // tvrdý stín bílého popisu a ceny
       nahoreY: 158,                                     // horní okraj nadpisu, když je text nahoře
       doleOkraj: 70,                                    // spodní okraj, když je text dole

@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.6.3 – 9. 12. 2026',
+  verze: '0.6.4 – 10. 12. 2026',
 
   barvy: {
     // Značkové barvy CK (stejné jako v manuálu, část C): modré z webu CK, žlutá z Facebooku CK
@@ -69,6 +69,9 @@ window.NASTAVENI = {
                  napoveda: 'Vyberte návrh, nebo napište vlastní.',
                  navrhy: ['Program na poznani.cz', 'Rezervujte na poznani.cz', 'Více informací na poznani.cz', 'Odkaz najdete v profilu'] }
   },
+
+  // Bílý přechod nahoře v banneru: [místo 0–1 od horního okraje po „konec“, krytí bílé]. Změřeno z přechodu v Canvě (Bannery 1x1).
+  prechod: { body: [[0, 1], [0.15, 0.92], [0.32, 0.71], [0.48, 0.45], [0.65, 0.19], [0.82, 0.02], [1, 0]] },
 
   // Jak moc jsou v náhledu vidět ukázkové texty nevyplněných polí (1 = naplno, 0 = vůbec)
   nahled: { ukazkaPovinne: 0.35, ukazkaNepovinne: 0.14 },

@@ -491,8 +491,8 @@
     anim = anim || zadnaAnimace;
     // bílý přechod shora
     const g = c.createLinearGradient(0, 0, 0, R.prechod.konec);
-    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,255,255,.93)');
-    g.addColorStop(0.72, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    // průběh podle přechodu v Canvě (Bannery 1x1): plná bílá nahoře, pak rovnoměrné slábnutí
+    for (const [o, a] of N.prechod.body) g.addColorStop(o, `rgba(255,255,255,${a})`);
     c.save(); c.globalAlpha *= anim('prechod').a; c.fillStyle = g; c.fillRect(0, 0, W, R.prechod.konec); c.restore();
 
     let A = anim('logo'); sAnimaci(c, A.a, A.dy, false, () => kresliLogo(c, R.logo, 'vpravo'));

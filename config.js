@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.6.5 – 10. 12. 2026',
+  verze: '0.6.6 – 10. 12. 2026',
 
   barvy: {
     // Značkové barvy CK (stejné jako v manuálu, část C): modré z webu CK, žlutá z Facebooku CK
@@ -117,8 +117,8 @@ window.NASTAVENI = {
         logo: { x: 715, y: 255, w: 280, h: 137 },
         uvod: { zaklad: 515, pismo: 180, maxSirka: 820 },
         destinace: { y: 612, pismo: 118, min: 60, maxSirka: 980 },
-        argument: { y: 708, pismo: 43, min: 30, maxSirka: 980 },
-        popis: { y: 782, pismo: 42, radek: 54, maxSirka: 960 },
+        argument: { y: 708, pismo: 44, min: 30, maxSirka: 980 },
+        popis: { y: 778, pismo: 37, radek: 48, maxSirka: 900 },
         termin: { y: 1440, pismo: 44, vyska: 62 },         // štítky co nejníž, ale nad spodní bezpečnou zónou (1920 − 340 = 1580)
         cena: { y: 1530, pismo: 37, vyska: 62 }
       }

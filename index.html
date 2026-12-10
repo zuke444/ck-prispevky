@@ -437,13 +437,13 @@
     }
     const ar = hodnota('argument', nahled);
     if (ar) {
-      const m = naRadek(c, ar.t, 600, P.nadpis, R.argument.pismo, R.argument.min, R.argument.maxSirka);
+      const m = naRadek(c, ar.t, 700, P.nadpis, R.argument.pismo, R.argument.min, R.argument.maxSirka);
       L.prvky.argument = { ...m, ukazka: ar.ukazka };
       if (m.preteka && !ar.ukazka) L.varovani.push('Hlavní argument se nevejde, zkraťte ho.');
     }
     const po = hodnota('popis', nahled);
     if (po) {
-      const m = naRadky(c, po.t, 700, P.text, R.popis.pismo, Math.round(R.popis.pismo * 0.8), R.popis.maxSirka, 2);
+      const m = naRadky(c, po.t, 700, P.nadpis, R.popis.pismo, Math.round(R.popis.pismo * 0.8), R.popis.maxSirka, 2);
       L.prvky.popis = { ...m, ukazka: po.ukazka };
       if (m.preteka && !po.ukazka) L.varovani.push('Popis zájezdu se nevejde na 2 řádky, zkraťte ho.');
     }
@@ -526,11 +526,15 @@
     }
     if (p.argument) {
       A = anim('argument');
-      sAnimaci(c, A.a, A.dy, p.argument.ukazka, () => textNaStred(c, p.argument.t, W / 2, R.argument.y, font(600, p.argument.s, P.nadpis), barva('modra')));
+      // argument a popis: bílé písmo se stínem, stejně jako popis v carouselu
+      const SP = C.rozvrzeni.stinPopis;
+      sAnimaci(c, A.a, A.dy, p.argument.ukazka, () => { const f = font(700, p.argument.s, P.nadpis);
+        sStinem(c, SP, p.argument.s, 0, 0, (dx, dy) => textNaStred(c, p.argument.t, W / 2 + dx, R.argument.y + dy, f, c.fillStyle), () => textNaStred(c, p.argument.t, W / 2, R.argument.y, f, barva('bila'))); });
     }
     if (p.popis) {
       A = anim('popis');
-      sAnimaci(c, A.a, A.dy, p.popis.ukazka, () => p.popis.radky.forEach((r, i) => textNaStred(c, r, W / 2, R.popis.y + i * R.popis.radek, font(700, p.popis.s, P.text), barva('modra'))));
+      sAnimaci(c, A.a, A.dy, p.popis.ukazka, () => p.popis.radky.forEach((r, i) => { const f = font(700, p.popis.s, P.nadpis), y = R.popis.y + i * R.popis.radek;
+        sStinem(c, C.rozvrzeni.stinPopis, p.popis.s, 0, 0, (dx, dy) => textNaStred(c, r, W / 2 + dx, y + dy, f, c.fillStyle), () => textNaStred(c, r, W / 2, y, f, barva('bila'))); }));
     }
     if (p.termin) {
       const s = p.termin; A = anim('termin');

@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.6.4 – 10. 12. 2026',
+  verze: '0.6.5 – 10. 12. 2026',
 
   barvy: {
     // Značkové barvy CK (stejné jako v manuálu, část C): modré z webu CK, žlutá z Facebooku CK
@@ -87,7 +87,7 @@ window.NASTAVENI = {
         uvod: { zaklad: 165, pismo: 132, maxSirka: 700 },      // ručně psané slovo („zaklad“ = účaří)
         destinace: { y: 241, pismo: 102, min: 56, maxSirka: 960 },
         argument: { y: 319, pismo: 38, min: 28, maxSirka: 960 },
-        popis: { y: 392, pismo: 32, radek: 42, maxSirka: 640 },
+        popis: { y: 392, pismo: 32, radek: 42, maxSirka: 760 },
         termin: { y: 906, pismo: 37, vyska: 54 },
         cena: { y: 1001, pismo: 34, vyska: 60 }
       }
@@ -102,7 +102,7 @@ window.NASTAVENI = {
         uvod: { zaklad: 187, pismo: 134, maxSirka: 720 },
         destinace: { y: 265, pismo: 104, min: 56, maxSirka: 960 },
         argument: { y: 347, pismo: 39, min: 28, maxSirka: 960 },
-        popis: { y: 422, pismo: 33, radek: 44, maxSirka: 660 },
+        popis: { y: 422, pismo: 33, radek: 44, maxSirka: 790 },
         termin: { y: 1166, pismo: 39, vyska: 56 },
         cena: { y: 1262, pismo: 35, vyska: 62 }
       }
@@ -118,7 +118,7 @@ window.NASTAVENI = {
         uvod: { zaklad: 515, pismo: 180, maxSirka: 820 },
         destinace: { y: 612, pismo: 118, min: 60, maxSirka: 980 },
         argument: { y: 708, pismo: 43, min: 30, maxSirka: 980 },
-        popis: { y: 782, pismo: 42, radek: 54, maxSirka: 800 },
+        popis: { y: 782, pismo: 42, radek: 54, maxSirka: 960 },
         termin: { y: 1440, pismo: 44, vyska: 62 },         // štítky co nejníž, ale nad spodní bezpečnou zónou (1920 − 340 = 1580)
         cena: { y: 1530, pismo: 37, vyska: 62 }
       }

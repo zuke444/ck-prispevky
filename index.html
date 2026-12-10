@@ -65,7 +65,8 @@
   .fotka.cil button.vyber { border-color:var(--zluta); }
   .fotka .smazat { position:absolute; top:-8px; right:-8px; width:28px; height:28px; border-radius:50%; border:1px solid var(--okraj); background:#fff; color:var(--text); font-size:.85rem; line-height:1; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); }
   .fotka .ovl { display:none; justify-content:space-between; margin-top:2px; }
-  @media (hover:hover) and (pointer:fine) { .fotka .ovl { display:flex; } }
+  .fotka button.vyber { cursor:grab; }
+  .fotka.tazena button.vyber { cursor:grabbing; }
   .fotka .ovl button { font:inherit; font-size:.8rem; border:1px solid var(--okraj); background:#fff; border-radius:6px; padding:0 6px; cursor:pointer; color:var(--text); }
   .nahled .rozsah { width:100%; max-width:520px; margin:0; }
   .upozorneni { list-style:none; margin:0; padding:0; width:100%; }
@@ -1065,8 +1066,7 @@
       const d = document.createElement('div'); d.className = 'fotka' + (i === stav.vybrana ? ' vybrana' : '');
       d.dataset.i = i;
       d.innerHTML = `<button type="button" class="vyber" aria-pressed="${i === stav.vybrana}" aria-label="Vybrat fotku ${i + 1}"><img alt="" src="${f.nahled}" draggable="false"></button><span class="cislo">${i + 1}</span>
-        <button type="button" class="smazat" data-a="smazat" aria-label="Odebrat fotku ${i + 1}">✕</button>
-        <div class="ovl"><button type="button" data-a="vlevo" aria-label="Posunout dřív">←</button><button type="button" data-a="vpravo" aria-label="Posunout později">→</button></div>`;
+        <button type="button" class="smazat" data-a="smazat" aria-label="Odebrat fotku ${i + 1}">✕</button>`;
       d.querySelector('.vyber').addEventListener('click', () => { if (presun && presun.potlacitKlik) return; stav.vybrana = i; vykresliFotky(); synchronizujZoom(); naplanuj(); });
       d.addEventListener('contextmenu', e => e.preventDefault());
       d.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {

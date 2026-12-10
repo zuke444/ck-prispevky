@@ -9,7 +9,7 @@
   Všechny rozměry a pozice jsou v pixelech výsledného obrázku (šířka 1080). „y“ je svislý střed prvku.
 */
 window.NASTAVENI = {
-  verze: '0.6.6 – 10. 12. 2026',
+  verze: '0.6.7 – 10. 12. 2026',
 
   barvy: {
     // Značkové barvy CK (stejné jako v manuálu, část C): modré z webu CK, žlutá z Facebooku CK

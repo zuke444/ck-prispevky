@@ -946,7 +946,7 @@
       if (N.pole[k].povinne) $('txt-' + k).required = jePovinne(k);
     }
     $('hv-odkaz').hidden = jeNereklama();
-    $('napovedaOdkaz').textContent = jeNereklama() ? 'Nepovinné. Když ho vložíte, AI ho může na konci zmínit.' : 'AI z odkazu vezme informace o zájezdu.';
+    $('napovedaOdkaz').textContent = jeNereklama() ? 'Nepovinné. AI z něj může vzít informace o místech, do popisku ho nedá.' : 'AI z odkazu vezme informace o zájezdu.';
     if (typeof obnovPrompt === 'function') obnovPrompt();
     vykresliEditorSlidu();
   }
@@ -1388,7 +1388,7 @@
       '', 'Pravidla:',
       '- Vykej. Piš přirozeně, jako člověk, který tam byl, ne jako reklama. Bez superlativů, bez cen a bez výzev k nákupu nebo rezervaci.',
       '- Použij jen údaje uvedené výše. Nevymýšlej zážitky, počasí, jména ani podrobnosti, které tu nejsou. Když je údajů málo, napiš kratší popisek, nebo se zeptej, co na fotkách je.',
-      odkaz ? '- Odkaz můžeš na konci zmínit jednou nenápadnou větou (na Instagramu „Odkaz najdete v profilu.“).' : '- Nepřidávej žádný odkaz ani výzvu.',
+      odkaz ? '- Odkaz na zájezd ber jen jako zdroj informací o místech. Do popisku ho nedávej a nepřidávej žádnou výzvu.' : '- Nepřidávej žádný odkaz ani výzvu.',
       '- Na konci napiš, jestli v popisku je něco, co v údajích není.');
     return r.join('\n');
   }
